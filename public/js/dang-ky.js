@@ -6,7 +6,8 @@ import {
   buildNameSuggestions, countActiveRegistrations, describeWriteError, findClubPlayerIdByName,
   isNameAlreadyRegistered, prepareRegistration, registrationClosedReason,
 } from './club-data.js';
-import { setupSiteNav, watchClubData, getPageParam, pageHref, stateBoxHtml, homeLinkHtml } from './page-shell.js';
+import { setupSiteNav, watchClubData, getPageParam, pageHref, stateBoxHtml, homeLinkHtml, setHtmlIfChanged } from './page-shell.js';
+import { iconHtml, registrationProgressHtml, tournamentMetaListHtml } from './club-render.js';
 
 const $ = selector => document.querySelector(selector);
 const tournamentId = getPageParam('id');
@@ -23,12 +24,23 @@ let isSubmitting = false;
 let storePromise = null;
 
 // ---------- Dựng form một lần (không vẽ lại theo dữ liệu để khỏi mất chữ đang gõ)
+const choiceCheckHtml = () => `<span class="choice-check" aria-hidden="true">${iconHtml('check')}</span>`;
+
+// Trình "Chưa rõ" (giá trị rỗng) có ô riêng rộng hết hàng, ký hiệu dấu hỏi
+function levelChoiceHtml(option) {
+  const isUnknown = option.value === '';
+  const levelClass = isUnknown ? 'lv-unknown' : `lv-${esc(option.value)}`;
+  return `<label class="choice choice-level ${levelClass}">
+      <input type="radio" name="selfLevel" value="${esc(option.value)}">
+      <span class="level-key" aria-hidden="true">${isUnknown ? '?' : esc(option.label)}</span>
+      <span class="level-text"><b>${isUnknown ? esc(option.label) : `Trình ${esc(option.label)}`}</b><span class="level-desc">${esc(option.moTa)}</span></span>
+      ${choiceCheckHtml()}</label>`;
+}
+
 function buildChoiceControls() {
   $('#gender-choices').innerHTML = GENDER_OPTIONS.map(option => `<label class="choice">
-      <input type="radio" name="gender" value="${esc(option.value)}"><span>${esc(option.label)}</span></label>`).join('');
-  $('#level-choices').innerHTML = SELF_LEVEL_OPTIONS.map(option => `<label class="choice choice-level">
-      <input type="radio" name="selfLevel" value="${esc(option.value)}">
-      <span class="level-key">${esc(option.label)}</span><span class="level-desc">${esc(option.moTa)}</span></label>`).join('');
+      <input type="radio" name="gender" value="${esc(option.value)}"><span>${esc(option.label)}</span>${choiceCheckHtml()}</label>`).join('');
+  $('#level-choices').innerHTML = SELF_LEVEL_OPTIONS.map(levelChoiceHtml).join('');
 }
 
 const checkedValueOf = name => form.querySelector(`input[name="${name}"]:checked`)?.value ?? null;
@@ -75,9 +87,12 @@ function renderSummary(giai) {
   $('#hero-meta').innerHTML = [currentMeta.dateText, currentMeta.hours, currentMeta.venue].filter(Boolean).map(text => `<span>${esc(text)}</span>`).join('');
   document.title = `Đăng ký: ${currentMeta.name} · CLB Pickleball EVNICT`;
   // Giải cũ không đăng ký online nên không có số người đăng ký
-  const countHtml = giai.isLegacy ? '' : `<b class="reg-count">${soDangKy}${capacity ? `/${capacity}` : ''}</b> người đã đăng ký ·`;
-  $('#reg-summary').innerHTML = `<p><span class="t-badge st-${esc(currentMeta.status)}">${esc(STATUS_LABELS[currentMeta.status] ?? '')}</span>
-    ${countHtml} <a href="${esc(pageHref('giai', { id: giai.id }, giai.isLegacy ? '' : 'list'))}">${giai.isLegacy ? 'Xem giải' : 'Xem danh sách'}</a></p>`;
+  const countHtml = giai.isLegacy ? '' : registrationProgressHtml(soDangKy, capacity);
+  setHtmlIfChanged($('#reg-summary'), `<div class="reg-aside-top"><span class="t-badge st-${esc(currentMeta.status)}">${esc(STATUS_LABELS[currentMeta.status] ?? '')}</span>
+      <a href="${esc(pageHref('giai', { id: giai.id }, giai.isLegacy ? '' : 'list'))}">${giai.isLegacy ? 'Xem giải' : 'Xem danh sách'} ${iconHtml('arrow')}</a></div>
+    <h2>${esc(currentMeta.name)}</h2>
+    ${tournamentMetaListHtml(currentMeta, 'feature-meta')}
+    ${countHtml}`);
   const isFull = Boolean(capacity) && soDangKy >= capacity;
   $('#capacity-warning').hidden = !isFull;
   $('#capacity-warning').textContent = isFull ? `Đã đủ ${capacity} chỗ. Bạn vẫn gửi được để vào danh sách chờ; Ban tổ chức sẽ báo lại.` : '';
@@ -140,12 +155,13 @@ function showDone(payload) {
   form.hidden = true;
   $('#reg-done').hidden = false;
   $('#reg-done').innerHTML = `<div class="ok-box" role="status">
+      <span class="ok-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
       <h2>Đã ghi nhận đăng ký</h2>
-      <p><b>${esc(payload.name)}</b> · ${esc(payload.unit)} · tự đánh giá: ${esc(levelOption?.label ?? 'Chưa rõ')}</p>
+      <div class="ok-chips"><span>${esc(payload.name)}</span><span>${esc(payload.unit)}</span><span>Tự đánh giá: ${esc(levelOption?.label ?? 'Chưa rõ')}</span></div>
       <p>Ban tổ chức sẽ duyệt và xếp trình. Theo dõi tên bạn trong danh sách đăng ký của giải.</p>
       <div class="t-actions">
-        <a class="btn cta" href="${esc(pageHref('giai', { id: tournamentId }, 'list'))}">Xem danh sách đăng ký</a>
-        <button class="btn" type="button" id="register-another">Đăng ký thêm người khác</button>
+        <a class="btn cta" href="${esc(pageHref('giai', { id: tournamentId }, 'list'))}">Xem danh sách đăng ký ${iconHtml('arrow')}</a>
+        <button class="btn btn-soft" type="button" id="register-another">Đăng ký thêm người khác</button>
       </div>
     </div>`;
   $('#register-another').addEventListener('click', () => {

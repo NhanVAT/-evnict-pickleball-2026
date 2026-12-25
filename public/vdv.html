@@ -4,34 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#2c6a50">
+<meta name="theme-color" content="#1e3a8a">
 <meta name="description" content="Hồ sơ vận động viên CLB Pickleball EVNICT: điểm CLB và lịch sử trận">
 <title>Hồ sơ VĐV · CLB Pickleball EVNICT</title>
 <link rel="icon" href="img/ball.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/club.css">
 </head>
-<body>
+<body class="clb page-vdv">
+<a class="skip-link" href="#main">Bỏ qua, tới nội dung chính</a>
 <header class="hero compact">
   <div class="court" aria-hidden="true"><img class="ball" src="img/ball.svg" alt=""></div>
   <div class="hero-inner">
     <nav class="site-nav" aria-label="Trang của CLB">
-      <a class="brand" data-page-link="index" href="./">CLB Pickleball EVNICT</a>
-      <span class="nav-links"><a data-page-link="index" href="./">Trang chủ</a><a data-page-link="bxh" href="bxh.html">Bảng điểm CLB</a></span>
+      <a class="brand" data-page-link="index" href="./"><span class="brand-mark"><img src="img/evn-emblem.png" alt="" width="64" height="64"></span><span class="brand-text"><small>CLB</small>Pickleball EVNICT</span></a>
+      <span class="nav-links"><a data-page-link="index" href="./">Trang chủ</a><a data-page-link="bxh" href="bxh.html">Bảng điểm</a></span>
     </nav>
-    <p class="kicker">Hồ sơ VĐV</p>
-    <h1 id="player-name" class="title-long">Vận động viên</h1>
-    <p class="meta" id="hero-meta"></p>
+    <div class="profile-head">
+      <span id="player-avatar"></span>
+      <div class="profile-titles">
+        <p class="kicker"><span class="kicker-ball" aria-hidden="true"></span>Hồ sơ VĐV</p>
+        <h1 id="player-name" class="title-long">Vận động viên</h1>
+        <p class="meta" id="hero-meta"></p>
+      </div>
+    </div>
     <p class="status"><i></i><span id="conn-text">Đang kết nối…</span><span class="demo-badge" id="demo-badge" hidden>Chế độ thử</span></p>
   </div>
 </header>
-<main>
+<main id="main">
   <div id="profile"><div class="state-box state-loading" role="status"><p>Đang tải hồ sơ…</p></div></div>
 </main>
-<footer>CLB Pickleball EVNICT</footer>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand"><img src="img/evn-logo.png" alt="EVN" width="141" height="64"><span><b>CLB Pickleball EVNICT</b><small id="footer-note">Giải đấu · Đăng ký online · Bảng điểm CLB</small></span></div>
+    <nav class="footer-links" aria-label="Liên kết cuối trang"><a data-page-link="index" href="./">Trang chủ</a><a data-page-link="bxh" href="bxh.html">Bảng điểm CLB</a></nav>
+  </div>
+</footer>
 <script type="module" src="js/vdv.js"></script>
 </body>
 </html>

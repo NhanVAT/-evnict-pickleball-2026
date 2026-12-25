@@ -34,7 +34,17 @@ export function stateBoxHtml(kind, message, actionHtml = '') {
   return `<div class="state-box state-${kind}" role="${role}"><p>${esc(message)}</p>${actionHtml}</div>`;
 }
 
-export const homeLinkHtml = (label = 'Về trang CLB') => `<a class="btn" href="${esc(pageHref('index'))}">${esc(label)}</a>`;
+// Firebase báo lại cả /clb mỗi khi có thay đổi nhỏ: chỉ thay nội dung khi HTML thật sự khác,
+// để hiệu ứng xuất hiện không chạy lại và ô đang cuộn không bị giật
+const renderedHtmlByElement = new WeakMap();
+export function setHtmlIfChanged(element, html) {
+  if (!element || renderedHtmlByElement.get(element) === html) return false;
+  element.innerHTML = html;
+  renderedHtmlByElement.set(element, html);
+  return true;
+}
+
+export const homeLinkHtml =(label = 'Về trang CLB') => `<a class="btn" href="${esc(pageHref('index'))}">${esc(label)}</a>`;
 
 function setConnectionText(text, connectionState) {
   const textElement = document.querySelector('#conn-text');
