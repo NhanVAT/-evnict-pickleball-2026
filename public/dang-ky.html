@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2c6a50">
+<meta name="description" content="Đăng ký tham gia giải của CLB Pickleball EVNICT">
+<title>Đăng ký giải · CLB Pickleball EVNICT</title>
+<link rel="icon" href="img/ball.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/club.css">
+</head>
+<body>
+<header class="hero compact">
+  <div class="court" aria-hidden="true"><img class="ball" src="img/ball.svg" alt=""></div>
+  <div class="hero-inner">
+    <nav class="site-nav" aria-label="Trang của CLB">
+      <a class="brand" data-page-link="index" href="./">CLB Pickleball EVNICT</a>
+      <span class="nav-links"><a data-page-link="index" href="./">Trang chủ</a><a data-page-link="bxh" href="bxh.html">Bảng điểm CLB</a></span>
+    </nav>
+    <p class="kicker">Đăng ký giải</p>
+    <h1 id="hero-title" class="title-long">Đăng ký</h1>
+    <p class="meta" id="hero-meta"></p>
+    <p class="status"><i></i><span id="conn-text">Đang kết nối…</span><span class="demo-badge" id="demo-badge" hidden>Chế độ thử</span></p>
+  </div>
+</header>
+<main class="narrow">
+  <div id="reg-state"><div class="state-box state-loading" role="status"><p>Đang tải thông tin giải…</p></div></div>
+  <section id="reg-panel" hidden>
+    <div class="reg-summary" id="reg-summary"></div>
+    <div id="reg-closed" hidden></div>
+    <form id="reg-form" class="reg-form" novalidate>
+      <fieldset id="reg-fields" class="plain">
+        <div class="field">
+          <label for="reg-name">Họ và tên <span class="req" aria-hidden="true">*</span></label>
+          <input id="reg-name" name="name" list="name-suggestions" autocomplete="off" maxlength="60" required aria-describedby="reg-name-hint err-name">
+          <datalist id="name-suggestions"></datalist>
+          <p class="hint" id="reg-name-hint">Gõ vài chữ để chọn tên có sẵn (VĐV đã từng thi đấu), hoặc nhập tên mới.</p>
+          <p class="field-error" id="err-name"></p>
+        </div>
+        <div class="field">
+          <label for="reg-unit">Phòng / đơn vị <span class="req" aria-hidden="true">*</span></label>
+          <input id="reg-unit" name="unit" maxlength="40" required autocomplete="organization" aria-describedby="err-unit">
+          <p class="field-error" id="err-unit"></p>
+        </div>
+        <fieldset class="field">
+          <legend>Giới tính <span class="req" aria-hidden="true">*</span></legend>
+          <div class="choice-row" id="gender-choices"></div>
+          <p class="field-error" id="err-gender"></p>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Trình tự đánh giá <span class="req" aria-hidden="true">*</span></legend>
+          <p class="hint">Chỉ để Ban tổ chức tham khảo; trình thi đấu do Ban tổ chức xếp.</p>
+          <div class="choice-list" id="level-choices"></div>
+          <p class="field-error" id="err-selfLevel"></p>
+        </fieldset>
+        <div class="field">
+          <label for="reg-note">Ghi chú <span class="muted small">(không bắt buộc)</span></label>
+          <textarea id="reg-note" name="note" rows="3" maxlength="200" aria-describedby="note-counter err-note"></textarea>
+          <p class="hint counter" id="note-counter">0/200</p>
+          <p class="field-error" id="err-note"></p>
+        </div>
+        <p class="warn" id="dup-warning" hidden></p>
+        <p class="warn" id="capacity-warning" hidden></p>
+        <p class="form-error" id="submit-error" role="alert" hidden></p>
+        <button class="btn cta big" type="submit" id="submit-button">Gửi đăng ký</button>
+        <p class="muted small">Không cần số điện thoại hay email. Ban tổ chức sẽ duyệt và xếp trình.</p>
+      </fieldset>
+    </form>
+    <div id="reg-done" hidden></div>
+  </section>
+</main>
+<footer>CLB Pickleball EVNICT</footer>
+<script type="module" src="js/dang-ky.js"></script>
+</body>
+</html>
