@@ -2,7 +2,7 @@
 // cùng các luật nhỏ của trang (đăng ký, danh sách, liên kết giữa các trang).
 // Module thuần: không fetch, không đụng DOM, nên test được bằng node --test.
 import { formatOf } from './engine.js';
-import { buildTtpm16, compareTournaments, slotLabel, TTPM16_FORMAT_ID } from './tournament-builder.js';
+import { buildTtpm16, compareTournaments, slotLabel, TTPM16_FORMAT_ID, TTPM16_LEVELS } from './tournament-builder.js';
 import { collectMatchResults, tinhDiemClb, xepHangClb } from './club-points.js';
 import { chuanHoaTen } from './player-id.js';
 import { normalize } from './util.js';
@@ -99,12 +99,25 @@ export function buildClubModel({ legacy = null, legacyScores = null, club = null
 // ---------- Danh sách đăng ký (tab Danh sách của trang giải)
 
 function entryInfo(entry) {
-  if (!entry?.level) return { level: null, slotText: '' };
-  return { level: entry.level, slotText: Number.isInteger(entry.slot) ? slotLabel(entry.level, entry.slot) : '' };
+  if (!entry?.level) return { level: null, slot: null, slotText: '' };
+  const isDrawn = Number.isInteger(entry.slot);
+  return { level: entry.level, slot: isDrawn ? entry.slot : null, slotText: isDrawn ? slotLabel(entry.level, entry.slot) : '' };
+}
+
+// Thứ tự hiển thị theo trình BTC xếp (người dùng yêu cầu 25/12/2026): A→D, trong cùng trình theo số bốc thăm
+// (chưa bốc thì theo giờ đăng ký); người chưa được xếp trình đứng sau, theo giờ đăng ký.
+const levelRankOf = level => (TTPM16_LEVELS.includes(level) ? TTPM16_LEVELS.indexOf(level) : TTPM16_LEVELS.length);
+const slotRankOf = slot => (Number.isInteger(slot) ? slot : Number.MAX_SAFE_INTEGER);
+
+function compareRegistrationRows(dongTruoc, dongSau) {
+  return levelRankOf(dongTruoc.level) - levelRankOf(dongSau.level)
+    || slotRankOf(dongTruoc.slot) - slotRankOf(dongSau.slot)
+    || dongTruoc.createdAt - dongSau.createdAt
+    || dongTruoc.name.localeCompare(dongSau.name, 'vi');
 }
 
 // Người bị loại ẩn đi; trình chỉ hiện khi BTC đã nhận và đã xếp (có entries), còn lại là "Chờ duyệt".
-// VĐV do BTC mời thêm (có entries nhưng không gắn đăng ký nào) đứng cuối danh sách.
+// VĐV do BTC mời thêm (có entries nhưng không gắn đăng ký nào) xếp theo trình như mọi người.
 export function buildRegistrationRows(tournamentNode, players = {}) {
   const review = tournamentNode?.review ?? {};
   const entries = tournamentNode?.entries ?? {};
@@ -118,14 +131,13 @@ export function buildRegistrationRows(tournamentNode, players = {}) {
         createdAt: registration.createdAt ?? 0, isInvited: false,
         ...entryInfo(playerId ? entries[playerId] : null),
       };
-    })
-    .sort((a, b) => a.createdAt - b.createdAt);
+    });
   const dsPlayerIdDaGan = new Set(dsDong.map(dong => dong.playerId).filter(Boolean));
-  const dsDongMoiThem = Object.keys(entries).filter(playerId => !dsPlayerIdDaGan.has(playerId)).sort().map(playerId => ({
+  const dsDongMoiThem = Object.keys(entries).filter(playerId => !dsPlayerIdDaGan.has(playerId)).map(playerId => ({
     registrationId: null, playerId, name: players[playerId]?.name ?? playerId, unit: players[playerId]?.unit ?? '',
     createdAt: 0, isInvited: true, ...entryInfo(entries[playerId]),
   }));
-  return [...dsDong, ...dsDongMoiThem];
+  return [...dsDong, ...dsDongMoiThem].sort(compareRegistrationRows);
 }
 
 // ---------- Đăng ký

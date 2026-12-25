@@ -114,13 +114,31 @@ test('giải nháp không tính điểm dù có tỷ số', () => {
 
 // ---------- Danh sách đăng ký
 
-test('danh sách: theo thứ tự đăng ký, ẩn người bị loại, trình chỉ hiện khi đã xếp, VĐV BTC mời đứng cuối', () => {
+test('danh sách: ẩn người bị loại, trình chỉ hiện khi đã xếp, VĐV BTC mời xếp theo trình như mọi người', () => {
   const dsDong = buildRegistrationRows(tournamentWithRegistrations, { 'vdv-moi': { name: 'VĐV Mới', unit: 'Phòng 9' } });
-  assert.deepEqual(dsDong.map(dong => dong.name), ['VĐV Một', 'VĐV Ba', 'VĐV Bốn', 'VĐV Mới']);
+  assert.deepEqual(dsDong.map(dong => dong.name), ['VĐV Một', 'VĐV Mới', 'VĐV Ba', 'VĐV Bốn']);
   assert.deepEqual([dsDong[0].level, dsDong[0].slotText], ['B', 'B7']);
-  // Đã nhận nhưng chưa có entries, và chưa duyệt: đều chưa có trình
-  assert.deepEqual([dsDong[1].level, dsDong[2].level], [null, null]);
-  assert.deepEqual([dsDong[3].isInvited, dsDong[3].level, dsDong[3].slotText, dsDong[3].unit], [true, 'D', '', 'Phòng 9']);
+  assert.deepEqual([dsDong[1].isInvited, dsDong[1].level, dsDong[1].slotText, dsDong[1].unit], [true, 'D', '', 'Phòng 9']);
+  // Đã nhận nhưng chưa có entries, và chưa duyệt: đều chưa có trình, đứng sau người đã xếp
+  assert.deepEqual([dsDong[2].level, dsDong[3].level], [null, null]);
+});
+
+test('danh sách: xếp theo trình BTC A→D, trong trình theo số bốc thăm, chưa bốc thì theo giờ đăng ký; chưa xếp trình đứng cuối', () => {
+  const dsDangKy = [
+    ['-c', 'VĐV C sớm', 1000, 'C', null], ['-b3', 'VĐV B số 3', 2000, 'B', 3], ['-cho1', 'VĐV chờ 1', 3000, null, null],
+    ['-a', 'VĐV A', 4000, 'A', null], ['-b1', 'VĐV B số 1', 5000, 'B', 1], ['-d', 'VĐV D', 6000, 'D', null],
+    ['-c2', 'VĐV C muộn', 7000, 'C', null], ['-cho0', 'VĐV chờ 0', 500, null, null],
+  ];
+  const tournamentNode = { meta: FAKE_META, registrations: {}, review: {}, entries: {} };
+  for (const [registrationId, name, createdAt, level, slot] of dsDangKy) {
+    tournamentNode.registrations[registrationId] = registration(name, createdAt);
+    if (!level) continue;
+    tournamentNode.review[registrationId] = { status: 'accepted', playerId: `p${registrationId}` };
+    tournamentNode.entries[`p${registrationId}`] = { level, slot };
+  }
+  const dsDong = buildRegistrationRows(tournamentNode);
+  assert.deepEqual(dsDong.map(dong => dong.name),
+    ['VĐV A', 'VĐV B số 1', 'VĐV B số 3', 'VĐV C sớm', 'VĐV C muộn', 'VĐV D', 'VĐV chờ 0', 'VĐV chờ 1']);
 });
 
 test('danh sách rỗng khi giải chưa có ai', () => {
