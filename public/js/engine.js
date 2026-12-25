@@ -16,20 +16,67 @@ function winnerSide(score) {
   return score.s1 > score.s2 ? 1 : 2;
 }
 
+// Thể thức mặc định = đúng hành vi giải EVNICT 2026 (tournament.json không có `format`),
+// để giải cũ giữ nguyên kết quả. Giải mới (vd ttpm16) ghi đè từng khoá trong `t.format`.
+export const DEFAULT_FORMAT = Object.freeze({
+  groupTarget: 11, groupWinMargin: 2,
+  knockoutTarget: 15, knockoutWinMargin: 2,
+  forfeitTargetGroup: 11, forfeitTargetKnockout: 15,
+  advancePerGroup: 2, headToHead: false,
+});
+
+export const formatOf = t => ({ ...DEFAULT_FORMAT, ...(t?.format ?? {}) });
+
+// Luật ghi điểm của một vòng: chạm bao nhiêu, cách biệt tối thiểu, tỷ số xử thua vắng mặt
+export function scoringRuleOf(format, stage) {
+  const merged = { ...DEFAULT_FORMAT, ...(format ?? {}) };
+  const isGroupStage = stage === 'G';
+  return {
+    target: isGroupStage ? merged.groupTarget : merged.knockoutTarget,
+    winMargin: isGroupStage ? merged.groupWinMargin : merged.knockoutWinMargin,
+    forfeitTarget: isGroupStage ? merged.forfeitTargetGroup : merged.forfeitTargetKnockout,
+  };
+}
+
 // Điều lệ III.4: vắng mặt/đến muộn → 0-11 (vòng bảng) hoặc 0-15 (loại trực tiếp);
-// bỏ cuộc giữa chừng → đội bỏ cuộc giữ điểm, đội kia được đủ điểm thắng (vẫn phải hơn 2 điểm).
-// Tỷ số này tính vào hiệu số như trận thường.
-export function forfeitScore(m, current, loser, reason) {
-  const target = m.stage === 'G' ? 11 : 15;
+// bỏ cuộc giữa chừng → đội bỏ cuộc giữ điểm, đội kia được đủ điểm thắng (vẫn phải hơn cách biệt tối thiểu).
+// Tỷ số này tính vào hiệu số như trận thường. `format` (tuỳ chọn) đổi điểm xử thua theo thể thức giải.
+export function forfeitScore(m, current, loser, reason, format) {
+  const rule = scoringRuleOf(format, m.stage);
   const lose = reason === 'retired' ? current?.[`s${loser}`] ?? 0 : 0;
-  const win = Math.max(target, lose + 2);
+  const win = Math.max(rule.forfeitTarget, lose + rule.winMargin);
   const forfeit = { loser, reason };
   return loser === 1 ? { s1: lose, s2: win, status: 'done', forfeit } : { s1: win, s2: lose, status: 'done', forfeit };
 }
 
 const compare = (x, y) => y.pts - x.pts || y.diff - x.diff || y.pf - x.pf;
 
+// Đội thắng trong trận đối đầu trực tiếp giữa hai mã đội (null nếu chưa có kết quả)
+function headToHeadWinner(matches, scores, codeX, codeY) {
+  const match = matches.find(groupMatch => (groupMatch.t1 === codeX && groupMatch.t2 === codeY) || (groupMatch.t1 === codeY && groupMatch.t2 === codeX));
+  const side = match ? winnerSide(scores[match.id]) : 0;
+  if (!side) return null;
+  return side === 1 ? match.t1 : match.t2;
+}
+
+// So sánh xếp hạng bảng: thắng → (đối đầu, chỉ khi đúng 2 đội bằng số trận thắng) → hiệu số → điểm ghi được.
+// 3 đội trở lên bằng nhau thì bỏ đối đầu vì có thể vòng tròn (A>B>C>A), không phân định được.
+function makeRankCompare(rows, matches, scores, isHeadToHeadOn) {
+  if (!isHeadToHeadOn) return compare;
+  const teamCountByPoints = new Map();
+  for (const row of rows) teamCountByPoints.set(row.pts, (teamCountByPoints.get(row.pts) ?? 0) + 1);
+  return (x, y) => {
+    if (x.pts !== y.pts) return y.pts - x.pts;
+    if (teamCountByPoints.get(x.pts) === 2) {
+      const winnerCode = headToHeadWinner(matches, scores, x.code, y.code);
+      if (winnerCode) return winnerCode === x.code ? -1 : 1;
+    }
+    return compare(x, y);
+  };
+}
+
 export function computeGroup(t, eventId, group, scores, override) {
+  const format = formatOf(t);
   const codes = eventOf(t, eventId).groups[group];
   const rows = codes.map(code => ({ code, played: 0, won: 0, lost: 0, pts: 0, pf: 0, pa: 0, diff: 0 }));
   const byCode = Object.fromEntries(rows.map(r => [r.code, r]));
@@ -50,11 +97,12 @@ export function computeGroup(t, eventId, group, scores, override) {
   for (const r of rows) r.diff = r.pf - r.pa;
 
   const done = remaining === 0;
-  let sorted = [...rows].sort(compare); // sort ổn định: hòa thì giữ thứ tự mã vị trí
-  // Chỉ ranh giới nhất/nhì và nhì/ba ảnh hưởng tới vé đi tiếp
-  const boundaries = [1, 2].filter(i => i < sorted.length);
+  const rankCompare = makeRankCompare(rows, matches, scores, format.headToHead);
+  let sorted = [...rows].sort(rankCompare); // sort ổn định: hòa thì giữ thứ tự mã vị trí
+  // Chỉ các ranh giới quyết định vé đi tiếp mới cần phân định (giải cũ: nhất/nhì và nhì/ba)
+  const boundaries = Array.from({ length: format.advancePerGroup }, (_, index) => index + 1).filter(i => i < sorted.length);
   const pointsTie = done && boundaries.some(i => sorted[i - 1].pts === sorted[i].pts);
-  const fullTie = done && boundaries.some(i => compare(sorted[i - 1], sorted[i]) === 0);
+  const fullTie = done && boundaries.some(i => rankCompare(sorted[i - 1], sorted[i]) === 0);
 
   const overridden = Array.isArray(override) && override.length === codes.length
     && codes.every(c => override.includes(c));
