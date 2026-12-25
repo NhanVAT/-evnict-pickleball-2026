@@ -174,6 +174,7 @@ test('đăng ký thiếu hoặc quá dài thì báo lỗi từng ô, không có 
   assert.equal(payload, null);
   assert.deepEqual(Object.keys(errors).sort(), ['gender', 'name', 'note', 'selfLevel', 'unit']);
   assert.match(errors.name, /ít nhất 2/);
+  assert.equal(prepareRegistration({ name: '   ' }, {}).errors.name, 'Nhập họ tên.');
   assert.equal(errors.unit, 'Nhập phòng/đơn vị.');
   assert.match(prepareRegistration({ name: 'b'.repeat(61), unit: 'u'.repeat(41), gender: 'M', selfLevel: 'A' }, {}).errors.unit, /tối đa 40/);
 });

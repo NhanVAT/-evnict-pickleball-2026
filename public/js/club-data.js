@@ -166,7 +166,8 @@ export function buildNameSuggestions(clubPlayers, legacyPlayers) {
 }
 
 function validateLength(value, min, max, label) {
-  if (value.length < min) return min <= 1 ? `Nhập ${label.toLocaleLowerCase('vi')}.` : `${label} cần ít nhất ${min} ký tự.`;
+  if (!value.length) return `Nhập ${label.toLocaleLowerCase('vi')}.`;
+  if (value.length < min) return `${label} cần ít nhất ${min} ký tự.`;
   if (value.length > max) return `${label} tối đa ${max} ký tự (đang có ${value.length}).`;
   return '';
 }
