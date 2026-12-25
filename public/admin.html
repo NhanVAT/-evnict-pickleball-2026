@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2c6a50">
+<title>Ban tổ chức · CLB Pickleball EVNICT</title>
+<link rel="icon" href="img/ball.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin-club.css">
+</head>
+<body class="admin club-admin">
+<header class="hero">
+  <div class="hero-inner">
+    <p class="kicker">CLB Pickleball EVNICT · Ban tổ chức</p>
+    <h1>Quản trị giải</h1>
+    <p class="meta"><span id="who"></span><a class="btn" id="public-link" href="./" target="_blank" rel="noopener">Mở trang giải</a></p>
+  </div>
+</header>
+<main>
+  <p class="empty" id="fatal" role="alert" hidden></p>
+  <p class="empty" id="demo-note" hidden>Chế độ thử: dữ liệu chỉ lưu trong trình duyệt này. Đăng nhập bằng email bất kỳ, không cần mật khẩu.</p>
+  <section id="login" hidden>
+    <form class="login" id="login-form">
+      <h2>Đăng nhập</h2>
+      <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required>
+      <label for="password">Mật khẩu</label><input id="password" name="password" type="password" autocomplete="current-password">
+      <button class="primary" type="submit">Đăng nhập</button>
+      <p class="err" id="login-err" role="alert"></p>
+    </form>
+  </section>
+  <section id="panel" hidden>
+    <div class="toolbar">
+      <span class="conn" id="conn">Đang kết nối…</span>
+      <label class="picker-label" for="tournament-picker">Giải</label>
+      <select id="tournament-picker" aria-label="Chọn giải"></select>
+      <a class="btn" id="legacy-admin-link" href="admin-2026.html">Giải EVNICT 2026 (lưu trữ) →</a>
+      <span class="sp"></span>
+      <button class="btn" id="logout" type="button">Đăng xuất</button>
+    </div>
+    <p class="empty" id="readonly-note" hidden>Tài khoản này chỉ được xem. Chỉ tài khoản Ban tổ chức mới sửa được dữ liệu.</p>
+    <nav class="tabs a-tabs" aria-label="Mục quản trị">
+      <a href="#giai">Giải đấu</a>
+      <a href="#dang-ky">Đăng ký</a>
+      <a href="#boc-tham">Trình &amp; bốc thăm</a>
+      <a href="#bang-dau">Tỷ số bảng</a>
+      <a href="#nhanh-dau">Nhánh đấu</a>
+      <a href="#vdv">VĐV</a>
+    </nav>
+    <p class="empty" id="no-tournament" hidden>Chưa có giải nào của CLB. Tạo giải mới ở tab Giải đấu.</p>
+
+    <section class="view" id="view-giai" hidden>
+      <fieldset class="write-scope">
+        <h2 class="sec">Thông tin giải</h2>
+        <form class="club-form" id="tournament-form" autocomplete="off">
+          <label class="wide">Tên giải <input name="name" required minlength="2" maxlength="80"></label>
+          <label>Ngày thi đấu <input name="date" type="date"></label>
+          <label>Ngày hiển thị <input name="dateText" maxlength="60" placeholder="Thứ Ba, 29/12/2026"></label>
+          <label class="wide">Địa điểm <input name="venue" maxlength="120"></label>
+          <label>Giờ <input name="hours" maxlength="40" placeholder="16h00 – 19h00"></label>
+          <label>Số chỗ <input name="capacity" type="number" min="0" max="64" step="1"></label>
+          <label>Trạng thái <select name="status" id="status-select"></select></label>
+          <p class="muted small wide" id="tournament-facts"></p>
+          <div class="a-actions wide"><button class="primary" type="submit">Lưu thông tin giải</button><button type="button" id="tournament-form-reset">Bỏ thay đổi</button></div>
+        </form>
+      </fieldset>
+      <fieldset class="write-scope">
+        <h2 class="sec">Tạo giải mới</h2>
+        <form class="club-form" id="create-form" autocomplete="off">
+          <label class="wide">Tên giải mới <input name="name" required minlength="2" maxlength="80" placeholder="Giải Pickleball …"></label>
+          <p class="muted small wide">Thể thức ttpm16 (32 VĐV, 4 bảng 7/8/9/10), trạng thái Nháp. Sửa ngày, giờ, địa điểm sau khi tạo.</p>
+          <div class="a-actions wide"><button class="primary" type="submit">Tạo giải</button></div>
+        </form>
+      </fieldset>
+    </section>
+
+    <section class="view" id="view-dang-ky" hidden>
+      <div class="level-counters" id="registration-counters"></div>
+      <fieldset class="write-scope">
+        <div id="registrations-list"></div>
+        <h2 class="sec">VĐV Ban tổ chức mời bổ sung</h2>
+        <div id="invited-list"></div>
+        <form class="club-form invite-form" id="invite-form" autocomplete="off">
+          <label class="wide">Họ tên <input name="name" required minlength="2" maxlength="60"></label>
+          <label>Phòng / đơn vị <input name="unit" maxlength="40"></label>
+          <label>Giới tính <select name="gender"><option value="M">Nam</option><option value="F">Nữ</option></select></label>
+          <label>Trình <select name="level" id="invite-level"></select></label>
+          <div class="wide" id="invite-choices"></div>
+          <div class="a-actions wide"><button class="primary" type="submit">Thêm VĐV</button></div>
+        </form>
+      </fieldset>
+    </section>
+
+    <section class="view" id="view-boc-tham" hidden>
+      <div class="level-counters" id="draw-counters"></div>
+      <fieldset class="write-scope">
+        <div class="draw-actions" id="draw-actions"></div>
+        <p class="note-box" id="draw-warning" hidden></p>
+        <div class="draw-levels" id="draw-levels"></div>
+      </fieldset>
+      <h2 class="sec">Xem trước 4 bảng</h2>
+      <div class="draw-preview" id="draw-preview"></div>
+    </section>
+
+    <section class="view" id="view-bang-dau" hidden>
+      <p class="note-box" id="scores-warning" hidden></p>
+      <fieldset class="write-scope">
+        <section id="ties" hidden>
+          <h2 class="sec">Xử lý bằng điểm</h2>
+          <div id="ties-list"></div>
+        </section>
+        <div id="groups-list"></div>
+      </fieldset>
+    </section>
+
+    <section class="view" id="view-nhanh-dau" hidden>
+      <fieldset class="write-scope">
+        <div id="bracket-list"></div>
+      </fieldset>
+    </section>
+
+    <section class="view" id="view-vdv" hidden>
+      <fieldset class="write-scope">
+        <div class="import-box" id="import-legacy"></div>
+      </fieldset>
+      <div class="controls"><input type="search" id="player-search" placeholder="Tìm tên VĐV (gõ không dấu cũng được)" aria-label="Tìm VĐV"></div>
+      <fieldset class="write-scope">
+        <div id="players-list"></div>
+      </fieldset>
+    </section>
+  </section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
