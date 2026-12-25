@@ -138,11 +138,11 @@ body.clb { font-size: var(--fs-base); background: var(--page); color: var(--ink)
 /* Bố cục hero trang chủ: chữ bên trái, khối giải nổi bật bên phải (máy tính); xếp dọc trên điện thoại */
 .clb .hero-home { padding-bottom: 76px; }
 .hero-grid { display: grid; gap: 28px; align-items: center; }
-.hero-feature { position: relative; min-width: 0; margin-top: 10px; }
+.hero-feature { position: relative; min-width: 0; margin-top: 24px; }
 .hero-feature:empty { display: none; }
 /* Quả bóng nổi phía sau khối nổi bật, tạo chiều sâu */
 .hero-feature::before {
-  content: ""; position: absolute; z-index: -1; width: 70px; height: 70px; top: -30px; right: 6px;
+  content: ""; position: absolute; z-index: -1; width: 70px; height: 70px; top: -46px; right: 10px;
   background: url(../img/ball.svg) center / contain no-repeat; filter: drop-shadow(0 12px 18px rgb(0 0 0 / .35));
   animation: ball-float 5s ease-in-out infinite;
 }
@@ -244,6 +244,7 @@ body.clb { font-size: var(--fs-base); background: var(--page); color: var(--ink)
 .reg-progress-label b { font-family: var(--display); font-size: 20px; color: var(--ink); }
 .reg-progress-left { font-weight: 700; color: var(--brand-600); align-self: center; }
 .reg-progress.is-full .reg-progress-left { color: var(--gold-deep); }
+@media (prefers-color-scheme: dark) { .reg-progress-left, .cd-done { color: var(--brand-300); } .reg-progress.is-full .reg-progress-left { color: var(--gold); } }
 .reg-progress .bar { height: 10px; background: var(--surface-3); border-radius: var(--r-pill); overflow: hidden; }
 .reg-progress .bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--brand-600), var(--brand-500) 60%, #7fbf4a); transform-origin: left; animation: bar-grow .9s var(--ease) both; }
 .reg-progress.is-full .bar i { background: linear-gradient(90deg, var(--gold), var(--accent)); }
@@ -445,6 +446,7 @@ body.clb { font-size: var(--fs-base); background: var(--page); color: var(--ink)
 .clb .search-field input[type="search"]:focus { border-color: var(--brand-500); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-500) 20%, transparent); outline: none; }
 .board-meta { margin: 14px 2px 10px; font-size: 13.5px; color: var(--muted); }
 .board-podium.on-bxh { margin: 8px 0 18px; }
+.board-podium.on-bxh .podium-board { max-width: 620px; margin: 0 auto; }
 
 /* ==========================================================================
    11. Hồ sơ VĐV
