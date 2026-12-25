@@ -1,0 +1,108 @@
+/* Trang BTC của CLB (/admin): dùng lại token màu, thẻ trận, bảng xếp hạng của style.css; file này chỉ thêm
+   phần riêng (form giải, bảng đăng ký, bốc thăm, danh sách VĐV). Màn đích: desktop và máy tính bảng. */
+:root { --warn: #b7791f; }
+
+.club-admin main { max-width: 1280px; }
+.club-admin .tabs { padding: 0 max(8px, calc((100% - 1280px) / 2)); }
+.write-scope { border: 0; margin: 0; padding: 0; min-width: 0; }
+.write-scope:disabled button, .write-scope:disabled select, .write-scope:disabled input { cursor: not-allowed; }
+
+/* Thanh công cụ: chọn giải */
+.picker-label { font-size: 14px; color: var(--muted); }
+#tournament-picker { min-width: 260px; max-width: 100%; }
+.toolbar .btn { padding: 9px 12px; }
+
+/* Form thông tin giải, tạo giải, mời VĐV */
+.club-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.club-form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
+.club-form .wide { grid-column: 1 / -1; }
+.club-form input, .club-form select, .inline-field select, .club-table select, .club-table input, .draw-row select {
+  padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; min-height: 40px;
+}
+.club-form .a-actions { margin-top: 0; }
+.invite-form { margin-top: 10px; }
+
+/* Ô đếm theo nhóm trình */
+.level-counters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 10px; }
+.level-count { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 99px; font-size: 15px; border: 1px solid var(--line); background: var(--surface); }
+.level-count b { font-family: var(--display); font-size: 20px; }
+.level-count small { font-size: 12px; font-weight: 600; }
+.level-count.is-ok { border-color: var(--win); color: var(--win); }
+.level-count.is-short { border-color: var(--live); color: var(--live); background: color-mix(in srgb, var(--live) 8%, var(--surface)); }
+.level-count.is-over { border-color: var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+.level-total { font-size: 14px; color: var(--muted); padding: 0 6px; }
+
+/* Bảng dữ liệu (đăng ký, VĐV mời, danh sách VĐV) */
+.table-scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.club-table { min-width: 760px; }
+.club-table th { position: sticky; top: 0; background: var(--surface); }
+.club-table td { vertical-align: middle; }
+.club-table .nowrap { white-space: nowrap; }
+.note-cell { max-width: 220px; overflow-wrap: anywhere; color: var(--muted); }
+.review-cell { min-width: 250px; }
+.review-cell > * { margin: 2px 4px 2px 0; vertical-align: middle; }
+.registration-row.is-rejected td { color: var(--muted); }
+.registration-row.is-rejected td b { text-decoration: line-through; font-weight: 500; }
+.registration-row.is-accepted td:first-child { box-shadow: inset 4px 0 var(--win); }
+.pill.live-static { background: color-mix(in srgb, var(--ball) 55%, transparent); color: var(--ink); }
+.small-btn, .link-btn, .danger-btn { min-height: 40px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); font-weight: 600; cursor: pointer; }
+.small-btn.primary { background: var(--grass); color: #fff; border-color: var(--grass); }
+.link-btn { background: transparent; border-color: transparent; color: var(--court); text-decoration: underline; }
+.link-btn.danger { color: var(--live); }
+.danger-btn, .a-actions button.danger-btn { background: var(--live); color: #fff; border-color: var(--live); }
+@media (prefers-color-scheme: dark) { .link-btn { color: #9cc3ea; } }
+
+/* Bảng chọn khi nhận đăng ký */
+.accept-row > td { background: var(--surface-2); padding: 12px; text-align: left; }
+.accept-panel { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; }
+.choice-list { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; flex: 1 1 420px; min-width: 0; }
+.choice-list legend { font-size: 14px; color: var(--muted); padding: 0; margin-bottom: 4px; }
+.choice { display: flex; gap: 10px; align-items: center; padding: 8px 10px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; text-align: left; }
+.choice input { width: 20px; height: 20px; flex: none; }
+.choice:has(input:checked) { border-color: var(--grass); box-shadow: 0 0 0 2px color-mix(in srgb, var(--grass) 35%, transparent); }
+.choice.is-taken { opacity: .55; cursor: not-allowed; }
+.inline-field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
+.accept-panel .a-actions { margin-top: 0; }
+
+/* Bốc thăm */
+.draw-actions .a-actions { align-items: center; margin: 4px 0 12px; }
+.confirm-text { font-weight: 600; color: var(--live); }
+.note-box { margin: 10px 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; background: color-mix(in srgb, var(--warn) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
+.draw-levels { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); align-items: start; }
+.draw-level { margin-top: 0; }
+.draw-list { list-style: none; margin: 0; padding: 0; }
+.draw-row { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-top: 1px solid var(--line); }
+.draw-row.is-duplicate { background: color-mix(in srgb, var(--live) 10%, transparent); box-shadow: inset 4px 0 var(--live); }
+.draw-row.is-duplicate select { border-color: var(--live); color: var(--live); font-weight: 700; }
+.draw-name { flex: 1; min-width: 0; }
+.draw-row select { min-width: 84px; }
+.dup-note { display: block; color: var(--live); font-size: 12px; font-weight: 600; margin: 0; }
+.draw-level > .dup-note { padding: 0 12px 8px; }
+.draw-empty { padding: 4px 12px 12px; margin: 0; }
+.draw-preview { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.preview-group { margin-top: 0; }
+.preview-list { list-style: none; margin: 0; padding: 0 0 6px; }
+.preview-list li { padding: 7px 12px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.35; }
+.preview-list li.is-incomplete { color: var(--muted); font-style: italic; }
+.slot-pair { font-size: 12px; color: var(--muted); font-weight: 600; margin-right: 4px; }
+
+/* Tỷ số */
+.finish-reason { align-self: center; font-size: 13px; color: var(--live); font-weight: 600; }
+.club-admin .bracket { grid-auto-columns: minmax(320px, 1fr); }
+
+/* VĐV */
+.import-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 16px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+.import-box p { margin: 0; flex: 1 1 320px; }
+.import-box button { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--grass); background: var(--grass); color: #fff; font-weight: 700; cursor: pointer; min-height: 44px; }
+.players-table .name-cell input { width: 100%; min-width: 220px; }
+.players-table .name-cell small { display: block; font-size: 12px; }
+.players-table td input[data-field="unit"] { width: 100%; min-width: 140px; }
+.players-table tr.is-legacy-only td { color: var(--muted); }
+
+/* Máy tính bảng (dưới 1280px): bảng xem trước 2 cột, form 2 cột; không đổi giao diện desktop */
+@media (max-width: 1279px) {
+  .draw-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .club-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toolbar { gap: 8px 10px; }
+  #tournament-picker { min-width: 220px; flex: 1 1 220px; }
+}
