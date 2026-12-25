@@ -16,6 +16,63 @@
     "assign": {
       ".write": "auth != null && auth.uid === 'vRU5cNvtbEVdBlJOzi1EBHFHwSo2'",
       "$match": { ".validate": "newData.isString()" }
+    },
+    "clb": {
+      ".write": "auth != null && auth.uid === 'vRU5cNvtbEVdBlJOzi1EBHFHwSo2'",
+      "players": {
+        "$playerId": {
+          ".validate": "newData.hasChildren(['name'])",
+          "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+          "unit": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "gender": { ".validate": "newData.val() === 'M' || newData.val() === 'F' || newData.val() === ''" },
+          "createdAt": { ".validate": "newData.isNumber()" }
+        }
+      },
+      "tournaments": {
+        "$tournamentId": {
+          "meta": {
+            "status": { ".validate": "newData.val() === 'draft' || newData.val() === 'registration' || newData.val() === 'closed' || newData.val() === 'live' || newData.val() === 'done'" },
+            "capacity": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "order": { ".validate": "newData.isNumber()" }
+          },
+          "registrations": {
+            "$registrationId": {
+              ".write": "!data.exists() && newData.exists() && root.child('clb').child('tournaments').child($tournamentId).child('meta').child('status').val() === 'registration'",
+              ".validate": "newData.hasChildren(['name', 'unit', 'gender', 'selfLevel', 'createdAt'])",
+              "name": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 60" },
+              "unit": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40" },
+              "gender": { ".validate": "newData.val() === 'M' || newData.val() === 'F'" },
+              "selfLevel": { ".validate": "newData.val() === '' || newData.val() === 'A' || newData.val() === 'B' || newData.val() === 'C' || newData.val() === 'D'" },
+              "note": { ".validate": "newData.isString() && newData.val().length <= 200" },
+              "createdAt": { ".validate": "newData.isNumber() && (newData.val() === now || newData.val() === data.val())" },
+              "playerId": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80 && root.child('clb').child('players').child(newData.val()).exists()" },
+              "$other": { ".validate": false }
+            }
+          },
+          "review": {
+            "$registrationId": {
+              ".validate": "newData.hasChildren(['status'])",
+              "status": { ".validate": "newData.val() === 'accepted' || newData.val() === 'rejected'" },
+              "playerId": { ".validate": "newData.isString()" }
+            }
+          },
+          "entries": {
+            "$playerId": {
+              ".validate": "newData.hasChildren(['level'])",
+              "level": { ".validate": "newData.val() === 'A' || newData.val() === 'B' || newData.val() === 'C' || newData.val() === 'D'" },
+              "slot": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 13" }
+            }
+          },
+          "scores": {
+            "$match": {
+              ".validate": "newData.hasChildren(['s1', 's2', 'status']) && newData.child('s1').isNumber() && newData.child('s1').val() >= 0 && newData.child('s1').val() <= 99 && newData.child('s2').isNumber() && newData.child('s2').val() >= 0 && newData.child('s2').val() <= 99 && (newData.child('status').val() === 'live' || newData.child('status').val() === 'done') && (!newData.child('confirmed').exists() || newData.child('confirmed').isBoolean())",
+              "forfeit": {
+                ".validate": "(newData.child('loser').val() === 1 || newData.child('loser').val() === 2) && (newData.child('reason').val() === 'absent' || newData.child('reason').val() === 'retired')"
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
