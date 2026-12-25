@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2c6a50">
+<meta name="description" content="Lịch thi đấu, bảng xếp hạng và tỷ số trực tiếp các giải của CLB Pickleball EVNICT">
+<title>Giải đấu · CLB Pickleball EVNICT</title>
+<link rel="icon" href="img/ball.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/club.css">
+</head>
+<body>
+<header class="hero">
+  <div class="court" aria-hidden="true"><img class="ball" src="img/ball.svg" alt=""></div>
+  <div class="hero-inner">
+    <nav class="site-nav" aria-label="Trang của CLB">
+      <a class="brand" data-page-link="index" href="./">CLB Pickleball EVNICT</a>
+      <span class="nav-links"><a data-page-link="index" href="./">Trang chủ</a><a data-page-link="bxh" href="bxh.html">Bảng điểm CLB</a></span>
+    </nav>
+    <p class="kicker" id="hero-kicker">CLB Pickleball EVNICT</p>
+    <h1 id="hero-title">Giải đấu</h1>
+    <p class="meta" id="hero-meta"></p>
+    <p class="hero-actions" id="hero-actions"></p>
+    <p class="status"><i></i><span id="conn-text">Đang kết nối…</span><span class="demo-badge" id="demo-badge" hidden>Chế độ thử</span></p>
+  </div>
+</header>
+<nav class="tabs" id="tabs" aria-label="Mục" hidden>
+  <a href="#home">Tổng quan</a>
+  <a href="#groups">Bảng đấu</a>
+  <a href="#bracket">Nhánh đấu</a>
+  <a href="#list" id="tab-list" hidden>Danh sách</a>
+</nav>
+<main>
+  <div id="page-state"></div>
+  <section class="view" id="view-home" hidden></section>
+  <section class="view" id="view-groups" hidden>
+    <div class="controls"><input id="search" type="search" placeholder="Gõ tên bạn để tô sáng trận của mình (không dấu cũng được)" autocomplete="off" aria-label="Tìm theo tên vận động viên"></div>
+    <div class="chips" id="groups-filter"></div>
+    <div id="groups-list"></div>
+  </section>
+  <section class="view" id="view-bracket" hidden>
+    <div class="chips" id="bracket-filter"></div>
+    <div id="bracket-list"></div>
+  </section>
+  <section class="view" id="view-list" hidden></section>
+</main>
+<footer id="site-footer">CLB Pickleball EVNICT</footer>
+<script type="module" src="js/giai.js"></script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+/* Trang CLB (trang chủ, giải, đăng ký, bảng điểm, hồ sơ VĐV): dùng lại biến màu, font của style.css.
+   Điện thoại trước (VĐV mở link từ Zalo), rộng dần cho máy tính bảng và máy tính. */
+:root { --tap: 44px; --plus: #1f7a55; --minus: #c0392b; }
+@media (prefers-color-scheme: dark) { :root { --plus: #7fd6ab; --minus: #ff8a7a; } }
+
+/* ---------- Thanh điều hướng trong hero */
+.site-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin: -8px 0 14px; font-size: 14px; }
+.site-nav a { color: #fff; text-decoration: none; }
+.site-nav .brand { font-weight: 700; margin-right: 6px; display: inline-flex; align-items: center; min-height: var(--tap); }
+.nav-links { display: inline-flex; gap: 4px; }
+.nav-links a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 10px; border-radius: 99px; background: rgb(0 0 0 / .22); font-weight: 600; }
+.nav-links a[aria-current="page"] { background: var(--ball); color: var(--court); }
+.hero .site-nav + .kicker { margin-top: 2px; }
+
+/* Hero gọn cho trang phụ; tên giải dài thì chữ nhỏ hơn tiêu đề trang chủ */
+.hero.compact { padding-bottom: 18px; }
+.hero.compact h1, .hero h1.title-long { font-size: clamp(34px, 8.5vw, 64px); line-height: .95; }
+.hero-actions:empty { display: none; }
+.hero-actions { margin-top: 14px !important; }
+
+/* ---------- Nút */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 600; text-decoration: none; cursor: pointer; }
+.btn.cta { background: var(--ball); color: var(--court); border-color: var(--ball); font-weight: 800; }
+.btn.cta:hover { filter: brightness(.96); }
+.btn.big { width: 100%; min-height: 52px; font-size: 17px; }
+.hero .btn.cta { color: var(--court); border-color: var(--ball); background: var(--ball); }
+
+/* ---------- Hộp trạng thái: đang tải, lỗi, rỗng */
+.state-box { margin: 16px 0; padding: 18px 16px; border-radius: 12px; text-align: center; background: var(--surface-2); border: 1px dashed var(--line); color: var(--muted); }
+.state-box p { margin: 0 0 10px; }
+.state-box p:last-child { margin-bottom: 0; }
+.state-box.state-error { border: 1px solid color-mix(in srgb, var(--live) 45%, transparent); background: color-mix(in srgb, var(--live) 8%, var(--surface)); color: var(--ink); }
+.state-box.state-loading p::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; border: 2px solid var(--grass); border-right-color: transparent; vertical-align: -1px; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .state-box.state-loading p::before { animation: none; } }
+
+/* ---------- Thẻ giải ở trang chủ */
+.t-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.t-card { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.t-card.st-registration { border: 2px solid var(--grass); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ball) 55%, transparent); }
+.t-card.st-live { border-color: var(--live); }
+.t-card header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.t-card h3 { margin: 0; font-family: var(--display); font-size: 26px; line-height: 1.05; }
+.t-card h3 a { color: inherit; text-decoration: none; }
+.t-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--muted); font-size: 14px; }
+.t-tag { font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 0 8px; }
+.t-progress { margin-top: 2px; }
+.t-reg-text { margin: 0; font-size: 14px; color: var(--muted); }
+.t-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+.t-actions .btn.cta { flex: 1 1 140px; }
+
+.t-badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: var(--chip); color: var(--muted); }
+.t-badge.st-registration { background: var(--grass); color: #fff; }
+.t-badge.st-closed { background: color-mix(in srgb, var(--court) 16%, transparent); color: var(--court); }
+.t-badge.st-live { background: var(--live); color: #fff; }
+.t-badge.st-done { background: var(--chip); color: var(--muted); }
+@media (prefers-color-scheme: dark) { .t-badge.st-closed { color: #9cc3ea; } }
+
+/* ---------- Bảng điểm CLB */
+.rule-line { margin: 18px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+.lb-card { margin-top: 10px; }
+.lb-table td, .lb-table th { padding: 9px 6px; }
+.lb-table td.l a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.lb-table td.l a:hover { text-decoration: underline; }
+.rank-cell { font-family: var(--display); font-size: 18px; font-weight: 700; width: 3em; }
+.rank-cell.top-rank { color: var(--win); }
+.unit-inline { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+.col-unit { display: none; }
+.nowrap { white-space: nowrap; }
+.club-pts { font-family: var(--display); font-size: 20px; font-weight: 700; }
+.pts-plus { color: var(--plus); }
+.pts-minus { color: var(--minus); }
+.pts-zero { color: var(--muted); }
+@media (min-width: 640px) {
+  .col-unit { display: table-cell; }
+  .unit-inline { display: none; }
+}
+
+/* ---------- Tab Danh sách của giải */
+.list-cta { margin: 4px 0 12px; }
+.reg-list { list-style: none; margin: 0 0 10px; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.reg-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; min-height: 52px; }
+.reg-row + .reg-row { border-top: 1px solid var(--line); }
+.reg-no { min-width: 2ch; text-align: right; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.reg-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.reg-who b a { color: inherit; }
+.tag-invited { font-size: 11px; font-weight: 700; color: var(--court); }
+.level-badge { min-width: 40px; text-align: center; font-family: var(--display); font-size: 20px; font-weight: 700; border-radius: 8px; padding: 2px 8px; color: #fff; background: var(--court); }
+.level-badge.lv-A { background: #b8860b; }
+.level-badge.lv-B { background: var(--grass); }
+.level-badge.lv-C { background: var(--court); }
+.level-badge.lv-D { background: #6b5b95; }
+@media (min-width: 900px) {
+  .reg-list { display: grid; grid-template-columns: 1fr 1fr; }
+  .reg-row + .reg-row { border-top: 0; }
+  .reg-row { border-bottom: 1px solid var(--line); }
+  .reg-row:nth-child(odd) { border-right: 1px solid var(--line); }
+}
+
+/* ---------- Form đăng ký */
+main.narrow { max-width: 680px; }
+.reg-summary p { margin: 18px 0 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.reg-summary a { color: var(--win); font-weight: 600; }
+.reg-count { font-family: var(--display); font-size: 22px; }
+.reg-form { margin-top: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.reg-form.is-closed { opacity: .55; }
+fieldset.plain { border: 0; margin: 0; padding: 0; min-width: 0; }
+.field { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
+.field > label, .field > legend { display: block; font-weight: 700; margin-bottom: 6px; padding: 0; }
+.req { color: var(--live); }
+.field input[type="text"], .field input:not([type]), .field textarea {
+  width: 100%; min-height: var(--tap); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--ink); font: inherit; font-size: 16px;
+}
+.field textarea { resize: vertical; min-height: 80px; }
+.field.has-error input, .field.has-error textarea { border-color: var(--live); }
+.hint { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.hint.counter { text-align: right; }
+.field-error { margin: 4px 0 0; font-size: 13px; color: var(--live); font-weight: 600; }
+.field-error:empty { display: none; }
+.choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choice-list { display: grid; gap: 8px; margin-top: 6px; }
+.choice { display: flex; align-items: center; gap: 10px; min-height: var(--tap); padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); cursor: pointer; }
+.choice input { width: 20px; height: 20px; margin: 0; accent-color: var(--grass); flex: none; }
+.choice:has(input:checked) { border-color: var(--grass); background: color-mix(in srgb, var(--grass) 12%, var(--surface)); box-shadow: inset 0 0 0 1px var(--grass); }
+.choice:has(input:focus-visible) { outline: 3px solid var(--ball); outline-offset: 2px; }
+.level-key { font-family: var(--display); font-size: 22px; font-weight: 700; min-width: 3.4em; flex: none; }
+.level-desc { color: var(--muted); font-size: 14px; }
+@media (min-width: 640px) { .choice-list { grid-template-columns: 1fr 1fr; } .choice-level:last-child { grid-column: 1 / -1; } }
+.warn { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; font-size: 14px; background: color-mix(in srgb, var(--ball) 30%, var(--surface)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ball) 70%, var(--line)); }
+.form-error { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; background: color-mix(in srgb, var(--live) 12%, var(--surface)); color: var(--live); }
+.ok-box { margin-top: 16px; background: var(--surface); border: 2px solid var(--grass); border-radius: 14px; padding: 18px 16px; }
+.ok-box h2 { margin: 0 0 8px; font-family: var(--display); font-size: 30px; color: var(--grass); }
+.ok-box p { margin: 0 0 8px; }
+
+/* ---------- Hồ sơ VĐV */
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
+@media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+.stat-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.stat-label { font-size: 13px; color: var(--muted); }
+.stat-value { font-family: var(--display); font-size: 32px; font-weight: 700; line-height: 1.05; }
+.stat-value .club-pts { font-size: 32px; }
+.stat-value small { font-size: 18px; color: var(--muted); }
+.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.h-item { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; box-shadow: inset 4px 0 var(--line); }
+.h-item.win { box-shadow: inset 4px 0 var(--plus); }
+.h-item.loss { box-shadow: inset 4px 0 var(--minus); }
+.h-top { display: flex; align-items: baseline; gap: 8px; }
+.h-tournament { font-weight: 700; color: var(--ink); text-decoration: none; }
+.h-item p { margin: 2px 0 0; }
+.h-people { display: flex; flex-direction: column; color: var(--muted); }
+.h-people a { color: var(--ink); }
+.pill.forfeit { background: color-mix(in srgb, var(--live) 14%, transparent); color: var(--live); }
