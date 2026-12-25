@@ -87,16 +87,36 @@ export function suggestPlayersByName(name, clubPlayers, legacyPlayers) {
   return dsGoiY;
 }
 
+// Slug + hậu tố -2, -3… đầu tiên chưa dùng
+function taoIdKhongTrung(slugGoc, idDaDung) {
+  let idMoi = slugGoc;
+  for (let hauTo = 2; idDaDung.has(idMoi); hauTo++) idMoi = `${slugGoc}-${hauTo}`;
+  return idMoi;
+}
+
 // Mã cho VĐV mới: tên trùng slug của VĐV giải cũ chưa có trong CLB thì dùng đúng slug đó để lịch sử giải cũ
 // nối vào; còn lại slug + hậu tố -2, -3 tránh mọi mã đã có ở CLB và giải cũ.
 export function chooseNewPlayerId(name, clubPlayers, legacyPlayers) {
   const slugGoc = taoSlugTuTen(name);
   if (legacyPlayers?.[slugGoc] && !clubPlayers?.[slugGoc]) return { playerId: slugGoc, isLegacyHistory: true };
   const idDaDung = new Set([...Object.keys(clubPlayers ?? {}), ...Object.keys(legacyPlayers ?? {})]);
-  if (!idDaDung.has(slugGoc)) return { playerId: slugGoc, isLegacyHistory: false };
-  let hauTo = 2;
-  while (idDaDung.has(`${slugGoc}-${hauTo}`)) hauTo++;
-  return { playerId: `${slugGoc}-${hauTo}`, isLegacyHistory: false };
+  return { playerId: taoIdKhongTrung(slugGoc, idDaDung), isLegacyHistory: false };
+}
+
+export const PLAYER_CHOICE_KIND = Object.freeze({ CLUB: 'club', LEGACY: 'legacy', NEW: 'new' });
+
+// Các lựa chọn khi nhận một tên: gắn VĐV CLB cùng tên, nhận VĐV giải cũ cùng tên (ghi vào CLB bằng slug cũ),
+// hoặc tạo người mới. Khi đã có lựa chọn giải cũ thì "người mới" là một người khác trùng tên nên lấy hậu tố.
+export function buildPlayerChoices(name, clubPlayers, legacyPlayers) {
+  const dsLuaChon = suggestPlayersByName(name, clubPlayers, legacyPlayers).map(goiY => ({
+    playerId: goiY.playerId, name: goiY.name, unit: goiY.unit,
+    kind: goiY.isInClub ? PLAYER_CHOICE_KIND.CLUB : PLAYER_CHOICE_KIND.LEGACY,
+  }));
+  const { playerId, isLegacyHistory } = chooseNewPlayerId(name, clubPlayers, legacyPlayers);
+  const idDaDung = new Set([...Object.keys(clubPlayers ?? {}), ...Object.keys(legacyPlayers ?? {})]);
+  const playerIdNguoiMoi = isLegacyHistory ? taoIdKhongTrung(playerId, idDaDung) : playerId;
+  dsLuaChon.push({ playerId: playerIdNguoiMoi, name: chuanHoaTen(name), unit: '', kind: PLAYER_CHOICE_KIND.NEW });
+  return dsLuaChon;
 }
 
 export function buildPlayerRecord({ name, unit, gender }, createdAt) {
@@ -172,9 +192,7 @@ export function createTournament(name, tournaments, reservedIds = []) {
   const tenGiai = chuanHoaTen(name);
   if (tenGiai.length < 2) throw new Error('Tên giải cần ít nhất 2 ký tự');
   const idDaDung = new Set([...Object.keys(tournaments ?? {}), ...reservedIds]);
-  const slugGoc = taoSlugTuTen(tenGiai);
-  let tournamentId = slugGoc;
-  for (let hauTo = 2; idDaDung.has(tournamentId); hauTo++) tournamentId = `${slugGoc}-${hauTo}`;
+  const tournamentId = taoIdKhongTrung(taoSlugTuTen(tenGiai), idDaDung);
   const dsOrder = Object.values(tournaments ?? {}).map(giai => Number(giai?.meta?.order) || 0);
   const order = Math.max(0, ...dsOrder) + 1;
   return {

@@ -4,7 +4,7 @@ import {
   drawEmptySlots, buildDrawUpdate, buildClearDrawUpdate, checkFinishScore, randomIndexFromCrypto,
   suggestPlayersByName, chooseNewPlayerId, buildAcceptRegistrationUpdate, buildAddInvitedPlayerUpdate,
   buildUndoAcceptUpdate, buildRejectRegistrationUpdate, buildChangeLevelUpdate, buildLegacyImportUpdate,
-  countEntriesByLevel, createTournament, buildPlayerRecord,
+  countEntriesByLevel, createTournament, buildPlayerRecord, buildPlayerChoices,
 } from '../public/js/admin-model.js';
 import { scoringRuleOf } from '../public/js/engine.js';
 import { TTPM16_FORMAT, TTPM16_LEVEL_QUOTA } from '../public/js/tournament-builder.js';
@@ -100,6 +100,15 @@ test('mã VĐV mới: trùng VĐV giải cũ chưa vào CLB thì dùng slug đó
   assert.deepEqual(chooseNewPlayerId('VĐV Một', CLUB_PLAYERS, LEGACY_PLAYERS), { playerId: 'vdv-mot-2', isLegacyHistory: false });
   assert.deepEqual(chooseNewPlayerId('VĐV Ba', CLUB_PLAYERS, LEGACY_PLAYERS), { playerId: 'vdv-ba', isLegacyHistory: false });
   assert.deepEqual(chooseNewPlayerId('VĐV Một', { ...CLUB_PLAYERS, 'vdv-mot-2': { name: 'VĐV Một' } }, {}), { playerId: 'vdv-mot-3', isLegacyHistory: false });
+});
+
+test('lựa chọn khi nhận: VĐV CLB, VĐV giải cũ (slug cũ) và người mới trùng tên lấy hậu tố', () => {
+  assert.deepEqual(buildPlayerChoices('VĐV Hai', CLUB_PLAYERS, LEGACY_PLAYERS).map(luaChon => [luaChon.kind, luaChon.playerId]),
+    [['legacy', 'vdv-hai'], ['new', 'vdv-hai-2']]);
+  assert.deepEqual(buildPlayerChoices('vdv một', CLUB_PLAYERS, LEGACY_PLAYERS).map(luaChon => [luaChon.kind, luaChon.playerId]),
+    [['club', 'vdv-mot'], ['new', 'vdv-mot-2']]);
+  assert.deepEqual(buildPlayerChoices('VĐV Ba', CLUB_PLAYERS, LEGACY_PLAYERS),
+    [{ playerId: 'vdv-ba', name: 'VĐV Ba', unit: '', kind: 'new' }]);
 });
 
 test('nhận đăng ký: review + VĐV mới + entry chưa bốc thăm trong một update', () => {
