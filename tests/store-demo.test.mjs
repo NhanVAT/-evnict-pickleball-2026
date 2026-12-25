@@ -25,7 +25,7 @@ test('dữ liệu mẫu ttpm: 34 đăng ký chưa duyệt, hợp luật /clb, t�
   const dsDangKy = Object.values(tournament.registrations);
   assert.equal(DEMO_TTPM_TOURNAMENT_ID, 'ttpm-2026');
   assert.deepEqual([tournament.meta.status, tournament.meta.capacity, tournament.meta.format, tournament.meta.date],
-    ['registration', 32, 'ttpm16', '2026-12-29']);
+    ['registration', 32, 'ttpm16', '2027-01-12']);
   assert.equal(dsDangKy.length, 34);
   assert.deepEqual(Object.keys(tournament).sort(), ['meta', 'registrations']);
   for (const dangKy of dsDangKy) {

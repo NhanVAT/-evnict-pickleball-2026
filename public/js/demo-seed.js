@@ -5,8 +5,8 @@ export const DEMO_TTPM_TOURNAMENT_ID = 'ttpm-2026';
 
 export const DEMO_TTPM_META = Object.freeze({
   name: 'Giải Pickleball TTPM - EVNICT 2026',
-  date: '2026-12-29',
-  dateText: 'Thứ Ba, 29/12/2026',
+  date: '2027-01-12',
+  dateText: 'Thứ Ba, 12/01/2027',
   venue: 'Sân Pickleball Đông Đô (sân 7, 8, 9, 10)',
   hours: '16h00 – 19h00',
   status: 'registration',
