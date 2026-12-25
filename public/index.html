@@ -5,42 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#2c6a50">
-<meta name="description" content="Lịch thi đấu, bảng xếp hạng và tỷ số trực tiếp Giải Pickleball EVNICT 2026">
-<title>Pickleball EVNICT 2026</title>
+<meta name="description" content="CLB Pickleball EVNICT: các giải đấu, đăng ký online, bảng điểm CLB">
+<title>CLB Pickleball EVNICT</title>
 <link rel="icon" href="img/ball.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/club.css">
 </head>
 <body>
 <header class="hero">
   <div class="court" aria-hidden="true"><img class="ball" src="img/ball.svg" alt=""></div>
   <div class="hero-inner">
-    <p class="kicker">Giải thể thao thường niên</p>
-    <h1>Pickleball<br>EVNICT 2026</h1>
-    <p class="meta" id="hero-meta"></p>
+    <nav class="site-nav" aria-label="Trang của CLB">
+      <a class="brand" data-page-link="index" href="./">CLB Pickleball EVNICT</a>
+      <span class="nav-links"><a data-page-link="index" href="./">Trang chủ</a><a data-page-link="bxh" href="bxh.html">Bảng điểm CLB</a></span>
+    </nav>
+    <p class="kicker">Câu lạc bộ</p>
+    <h1>Pickleball<br>EVNICT</h1>
+    <p class="meta"><span>Giải đấu</span><span>Đăng ký online</span><span>Bảng điểm CLB</span></p>
     <p class="status"><i></i><span id="conn-text">Đang kết nối…</span><span class="demo-badge" id="demo-badge" hidden>Chế độ thử</span></p>
   </div>
 </header>
-<nav class="tabs" aria-label="Mục">
-  <a href="#home">Tổng quan</a>
-  <a href="#groups">Bảng đấu</a>
-  <a href="#bracket">Nhánh đấu</a>
-</nav>
 <main>
-  <section class="view" id="view-home"></section>
-  <section class="view" id="view-groups" hidden>
-    <div class="controls"><input id="search" type="search" placeholder="Gõ tên bạn để tô sáng trận của mình (không dấu cũng được)" autocomplete="off" aria-label="Tìm theo tên vận động viên"></div>
-    <div class="chips" id="groups-filter"></div>
-    <div id="groups-list"></div>
-  </section>
-  <section class="view" id="view-bracket" hidden>
-    <div class="chips" id="bracket-filter"></div>
-    <div id="bracket-list"></div>
-  </section>
+  <h2 class="sec">Giải đấu</h2>
+  <div id="tournament-list"><div class="state-box state-loading" role="status"><p>Đang tải danh sách giải…</p></div></div>
+  <h2 class="sec">Top 10 điểm CLB</h2>
+  <div id="top-points"><div class="state-box state-loading" role="status"><p>Đang tính điểm CLB…</p></div></div>
 </main>
-<footer>Ban tổ chức Giải Pickleball EVNICT 2026</footer>
-<script type="module" src="js/app.js"></script>
+<footer>CLB Pickleball EVNICT</footer>
+<script type="module" src="js/home.js"></script>
 </body>
 </html>
