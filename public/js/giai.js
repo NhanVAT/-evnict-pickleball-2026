@@ -8,6 +8,7 @@ import {
   STATUS_LABELS, TOURNAMENT_STATUS,
 } from './club-data.js';
 import { setupSiteNav, connectStore, getPageParam, pageHref, stateBoxHtml, homeLinkHtml } from './page-shell.js';
+import { avatarHtml } from './club-render.js';
 
 const $ = s => document.querySelector(s);
 const tournamentId = getPageParam('id');
@@ -170,7 +171,7 @@ function registrationRowHtml(dong, index) {
   const invitedHtml = dong.isInvited ? ' <span class="tag-invited">BTC mời</span>' : '';
   const profileHtml = dong.playerId && dong.level
     ? `<a href="${esc(pageHref('vdv', { id: dong.playerId }))}">${esc(dong.name)}</a>` : esc(dong.name);
-  return `<li class="reg-row"><span class="reg-no">${index + 1}</span>
+  return `<li class="reg-row"><span class="reg-no">${index + 1}</span>${avatarHtml(dong.playerId ?? dong.registrationId, dong.name, 'md')}
     <span class="reg-who"><b>${profileHtml}</b>${invitedHtml}<span class="muted small">${esc(dong.unit)}</span></span>${levelHtml}</li>`;
 }
 
@@ -238,7 +239,7 @@ function renderHero(meta) {
     $('#hero-kicker').textContent = 'Giải thể thao thường niên';
     $('#hero-title').innerHTML = 'Pickleball<br>EVNICT 2026';
     $('#hero-meta').innerHTML = [t.dateText, t.hours, `${t.venue}, ${t.courts} sân`].map(s => `<span>${esc(s)}</span>`).join('');
-    $('#site-footer').textContent = 'Ban tổ chức Giải Pickleball EVNICT 2026';
+    $('#footer-note').textContent = 'Ban tổ chức Giải Pickleball EVNICT 2026';
     document.title = 'Pickleball EVNICT 2026';
     return;
   }
@@ -247,7 +248,7 @@ function renderHero(meta) {
   $('#hero-title').classList.add('title-long');
   $('#hero-meta').innerHTML = [meta.dateText, meta.hours, meta.venue].filter(Boolean).map(s => `<span>${esc(s)}</span>`).join('');
   $('#hero-actions').innerHTML = isRegistrationOpen() ? registerLinkHtml('Đăng ký tham gia') : '';
-  $('#site-footer').textContent = `Ban tổ chức ${meta.name}`;
+  $('#footer-note').textContent = `Ban tổ chức ${meta.name}`;
   document.title = `${meta.name} · CLB Pickleball EVNICT`;
 }
 
