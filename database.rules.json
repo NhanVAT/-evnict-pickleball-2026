@@ -60,7 +60,7 @@
             "$playerId": {
               ".validate": "newData.hasChildren(['level'])",
               "level": { ".validate": "newData.val() === 'A' || newData.val() === 'B' || newData.val() === 'C' || newData.val() === 'D'" },
-              "slot": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 13" }
+              "slot": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= (newData.parent().child('level').val() === 'C' ? 16 : newData.parent().child('level').val() === 'B' ? 14 : 3)" }
             }
           },
           "scores": {
