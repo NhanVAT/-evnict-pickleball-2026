@@ -20,7 +20,7 @@ export function formatRegistrationTime(createdAtMs) {
   return `${twoDigits(thoiDiem.getHours())}:${twoDigits(thoiDiem.getMinutes())} ${twoDigits(thoiDiem.getDate())}/${twoDigits(thoiDiem.getMonth() + 1)}`;
 }
 
-// Ô đếm theo nhóm trình: xanh là đủ, đỏ là thiếu, vàng là dư so với cơ cấu A3/B13/C13/D3
+// Ô đếm theo nhóm trình: xanh là đủ, đỏ là thiếu, vàng là dư so với số ô (A3, D3; B, C theo số người, thiếu B thì có cặp C–C)
 export function levelCountersHtml(entries, extraHtml = '') {
   const demTheoTrinh = countEntriesByLevel(entries);
   const tongVdv = Object.values(demTheoTrinh).reduce((tong, dem) => tong + dem.soVdv, 0);

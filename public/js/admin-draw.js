@@ -1,6 +1,6 @@
 // Tab Trình & bốc thăm: số thứ tự trong nhóm trình quyết định cặp và bảng (spec §3).
 import { esc } from './util.js';
-import { TTPM16_LEVELS, TTPM16_LEVEL_QUOTA, TTPM16_GROUPS, TTPM16_TEAM_SLOTS, TTPM16_EVENT_ID, groupEntriesBySlot, slotLabel } from './tournament-builder.js';
+import { TTPM16_LEVELS, TTPM16_GROUPS, TTPM16_EVENT_ID, groupEntriesBySlot, slotLabel } from './tournament-builder.js';
 import { drawEmptySlots, buildDrawUpdate, buildClearDrawUpdate } from './admin-model.js';
 import { elementById, levelCountersHtml } from './admin-view.js';
 
@@ -24,7 +24,7 @@ export function createDrawTab(ctx) {
   }
 
   function levelCardHtml(level, tournament, playerIdsBySlot) {
-    const quota = TTPM16_LEVEL_QUOTA[level];
+    const quota = tournament.t.drawLayout.levelQuota[level];
     const dsPlayerId = Object.keys(tournament.entries).filter(playerId => tournament.entries[playerId].level === level)
       .sort((a, b) => (tournament.entries[a].slot ?? 99) - (tournament.entries[b].slot ?? 99) || String(playerOf(a).name).localeCompare(String(playerOf(b).name), 'vi'));
     const rowsHtml = dsPlayerId.map(playerId => {
@@ -53,7 +53,7 @@ export function createDrawTab(ctx) {
         <ol class="preview-list">${dsMaDoi.map(teamCode => {
     const dsPlayerId = tournament.t.teamPlayers[TTPM16_EVENT_ID][teamCode];
     const isComplete = dsPlayerId.every(Boolean);
-    return `<li class="${isComplete ? '' : 'is-incomplete'}"><span class="code">${teamCode}</span> <span class="slot-pair">${TTPM16_TEAM_SLOTS[teamCode].join('–')}</span> ${esc(teamNames[teamCode].join(' – '))}</li>`;
+    return `<li class="${isComplete ? '' : 'is-incomplete'}"><span class="code">${teamCode}</span> <span class="slot-pair">${tournament.t.drawLayout.teamSlots[teamCode].join('–')}</span> ${esc(teamNames[teamCode].join(' – '))}</li>`;
   }).join('')}</ol></article>`;
     }).join('');
   }
@@ -62,7 +62,7 @@ export function createDrawTab(ctx) {
     const tournament = ctx.currentTournament();
     elementById('draw-counters').innerHTML = levelCountersHtml(tournament.entries);
     renderActions(tournament);
-    const playerIdsBySlot = groupEntriesBySlot(tournament.entries);
+    const playerIdsBySlot = groupEntriesBySlot(tournament.entries, tournament.t.drawLayout.levelQuota);
     drawLevels.innerHTML = TTPM16_LEVELS.map(level => levelCardHtml(level, tournament, playerIdsBySlot)).join('');
     renderPreview(tournament);
   }

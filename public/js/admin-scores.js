@@ -126,7 +126,8 @@ export function createScoresTab(ctx) {
     const soVdvChuaCoO = Object.values(tournament.entries).filter(entry => !Number.isInteger(entry?.slot)).length;
     const soVdvDaNhan = Object.keys(tournament.entries).length;
     const warning = elementById('scores-warning');
-    const message = soVdvDaNhan < 32 ? `Mới nhận ${soVdvDaNhan}/32 VĐV. Trận chỉ bắt đầu được khi hai đội đã có đủ người.`
+    const soO = Object.values(tournament.t.drawLayout.levelQuota).reduce((tong, quota) => tong + quota, 0);
+    const message = soVdvDaNhan < soO ? `Mới nhận ${soVdvDaNhan}/${soO} VĐV. Trận chỉ bắt đầu được khi hai đội đã có đủ người.`
       : soVdvChuaCoO ? `Còn ${soVdvChuaCoO} VĐV chưa có số bốc thăm (tab Trình & bốc thăm).` : '';
     warning.hidden = !message;
     warning.textContent = message;

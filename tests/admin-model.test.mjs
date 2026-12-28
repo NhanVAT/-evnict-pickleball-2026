@@ -52,6 +52,14 @@ test('bốc thăm: nhóm dư người thì người không còn ô được báo
   assert.deepEqual(drawEmptySlots({}), { slotTheoPlayerId: {}, dsPlayerIdThieuO: [] });
 });
 
+test('bốc thăm 34 VĐV thiếu B (B12, C16): nhóm C có 16 ô, không ai bị báo dư', () => {
+  const entries = buildEntries({ A: 3, B: 12, C: 16, D: 3 });
+  const { slotTheoPlayerId, dsPlayerIdThieuO } = drawEmptySlots(entries);
+  const dsOC = Object.keys(slotTheoPlayerId).filter(playerId => entries[playerId].level === 'C').map(playerId => slotTheoPlayerId[playerId]);
+  assert.deepEqual([...dsOC].sort((a, b) => a - b), Array.from({ length: 16 }, (_, index) => index + 1));
+  assert.deepEqual(dsPlayerIdThieuO, []);
+});
+
 test('bốc thăm: update chỉ ghi slot; xoá bốc thăm chỉ đụng người đã có số', () => {
   assert.deepEqual(buildDrawUpdate('giai-thu', { 'vdv-a01': 2 }), { 'tournaments/giai-thu/entries/vdv-a01/slot': 2 });
   const entries = { 'vdv-a01': { level: 'A', slot: 2 }, 'vdv-a02': { level: 'A', slot: null } };
@@ -159,6 +167,12 @@ test('đếm theo trình so với cơ cấu A3/B13/C13/D3', () => {
   assert.deepEqual(counts.C, { soVdv: 10, quota: 13, chenhLech: -3 });
   assert.deepEqual(counts.D, { soVdv: 0, quota: 3, chenhLech: -3 });
   assert.equal(countEntriesByLevel(undefined).A.soVdv, 0);
+});
+
+test('đếm theo trình 33 VĐV (B12, C15): số ô C thành 16 để ghép 2 cặp C–C, báo thiếu 1', () => {
+  const counts = countEntriesByLevel(buildEntries({ A: 3, B: 12, C: 15, D: 3 }));
+  assert.deepEqual(counts.B, { soVdv: 12, quota: 12, chenhLech: 0 });
+  assert.deepEqual(counts.C, { soVdv: 15, quota: 16, chenhLech: -1 });
 });
 
 test('tạo giải: mã slug duy nhất (kể cả mã giải cũ), order = lớn nhất + 1, trạng thái nháp', () => {

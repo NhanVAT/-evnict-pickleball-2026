@@ -1,6 +1,6 @@
 // Nghiệp vụ thuần của trang BTC (/admin): bốc thăm, luật kết thúc trận, dựng multi-path update cho /clb.
 // Không đụng DOM hay Firebase để test được bằng `node --test`; trang chỉ gọi store.clubUpdate với kết quả.
-import { TTPM16_LEVELS, TTPM16_LEVEL_QUOTA, TTPM16_FORMAT_ID } from './tournament-builder.js';
+import { TTPM16_LEVELS, TTPM16_LEVEL_QUOTA, TTPM16_FORMAT_ID, levelQuotaOf } from './tournament-builder.js';
 import { chuanHoaTen, taoSlugTuTen } from './player-id.js';
 import { normalize } from './util.js';
 
@@ -34,10 +34,11 @@ const hasSlot = entry => entry?.slot !== null && entry?.slot !== undefined;
 export function drawEmptySlots(entries, pickRandomIndex = randomIndexFromCrypto) {
   const slotTheoPlayerId = {};
   const dsPlayerIdThieuO = [];
+  const levelQuota = levelQuotaOf(entries);
   for (const level of TTPM16_LEVELS) {
     const dsPlayerIdCungTrinh = Object.keys(entries ?? {}).filter(playerId => entries[playerId]?.level === level).sort();
     const slotDaDung = new Set(dsPlayerIdCungTrinh.filter(playerId => hasSlot(entries[playerId])).map(playerId => entries[playerId].slot));
-    const dsSlotTrong = Array.from({ length: TTPM16_LEVEL_QUOTA[level] }, (_, index) => index + 1).filter(slot => !slotDaDung.has(slot));
+    const dsSlotTrong = Array.from({ length: levelQuota[level] }, (_, index) => index + 1).filter(slot => !slotDaDung.has(slot));
     for (const playerId of dsPlayerIdCungTrinh.filter(playerIdCanBoc => !hasSlot(entries[playerIdCanBoc]))) {
       if (!dsSlotTrong.length) { dsPlayerIdThieuO.push(playerId); continue; }
       const [slot] = dsSlotTrong.splice(pickRandomIndex(dsSlotTrong.length), 1);
@@ -175,14 +176,15 @@ export function buildLegacyImportUpdate(legacyPlayers, clubPlayers, createdAt) {
   return { updates, soVdvThem: Object.keys(updates).length };
 }
 
-// { A: { soVdv, quota, chenhLech }, … }; chenhLech < 0 là thiếu, > 0 là dư so với cơ cấu A3/B13/C13/D3
+// { A: { soVdv, quota, chenhLech }, … }; chenhLech < 0 là thiếu, > 0 là dư so với số ô của levelQuotaOf
 export function countEntriesByLevel(entries) {
   const soVdvTheoTrinh = Object.fromEntries(TTPM16_LEVELS.map(level => [level, 0]));
   for (const entry of Object.values(entries ?? {})) {
     if (entry?.level in soVdvTheoTrinh) soVdvTheoTrinh[entry.level]++;
   }
+  const levelQuota = levelQuotaOf(entries);
   return Object.fromEntries(TTPM16_LEVELS.map(level => {
-    const quota = TTPM16_LEVEL_QUOTA[level];
+    const quota = levelQuota[level];
     return [level, { soVdv: soVdvTheoTrinh[level], quota, chenhLech: soVdvTheoTrinh[level] - quota }];
   }));
 }

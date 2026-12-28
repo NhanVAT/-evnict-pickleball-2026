@@ -27,7 +27,7 @@ export function createTournamentTab(ctx) {
     const tournament = ctx.currentTournament();
     tournamentForm.hidden = !tournament;
     elementById('tournament-facts').textContent = tournament
-      ? `Mã giải: ${tournament.id} · Thể thức: ${tournament.meta.format} (32 VĐV, 4 bảng 7/8/9/10) · Thứ tự hiển thị: ${tournament.meta.order ?? 0}`
+      ? `Mã giải: ${tournament.id} · Thể thức: ${tournament.meta.format} (32–34 VĐV, 4 bảng 7/8/9/10, Bảng 10 có 4–5 cặp) · Thứ tự hiển thị: ${tournament.meta.order ?? 0}`
       : '';
     if (!tournament) return;
     if (filledTournamentId !== tournament.id || !isFormDirty) fillForm(tournament.meta);

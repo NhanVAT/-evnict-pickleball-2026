@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildTtpm16, groupEntriesBySlot, compareTournaments, TTPM16_FORMAT,
+  buildTtpm16, groupEntriesBySlot, compareTournaments, TTPM16_FORMAT, levelQuotaOf, teamSlotsOf,
 } from '../public/js/tournament-builder.js';
 import { nameOf } from '../public/js/engine.js';
 import { FAKE_META, buildFakeRoster } from './fixtures/fake-ttpm.mjs';
@@ -117,4 +117,77 @@ test('ô trùng hoặc không hợp lệ: bỏ qua ô sai, ô trùng lấy mã �
 test('thứ tự danh sách giải: order lớn trước, rồi ngày gần hơn', () => {
   const dsGiai = [{ id: 'cu', order: 0, date: '2026-10-04' }, { id: 'moi', order: 1, date: '2026-12-29' }, { id: 'cung-order', order: 1, date: '2027-01-10' }];
   assert.deepEqual(dsGiai.sort(compareTournaments).map(giai => giai.id), ['cung-order', 'moi', 'cu']);
+});
+
+// Danh sách VĐV giả theo số người mỗi trình, ai cũng đã bốc đúng ô số thứ tự của mình
+function buildRosterByCount(soVdvTheoTrinh) {
+  const entries = {};
+  const players = {};
+  for (const [level, soVdv] of Object.entries(soVdvTheoTrinh)) {
+    for (let slot = 1; slot <= soVdv; slot++) {
+      const label = `${level}${slot}`;
+      entries[labelToId(label)] = { level, slot };
+      players[labelToId(label)] = { name: labelToName(label) };
+    }
+  }
+  return { entries, players };
+}
+
+test('số ô theo số VĐV: thiếu B thì C dư thành cặp C–C, tối đa 2 cặp, Bảng 10 có 4–5 cặp', () => {
+  const quotaOf = soVdvTheoTrinh => levelQuotaOf(buildRosterByCount(soVdvTheoTrinh).entries);
+  assert.deepEqual(quotaOf({ A: 3, B: 13, C: 13, D: 3 }), { A: 3, B: 13, C: 13, D: 3 });
+  assert.deepEqual(quotaOf({ A: 3, B: 12, C: 16, D: 3 }), { A: 3, B: 12, C: 16, D: 3 });
+  assert.deepEqual(quotaOf({ A: 3, B: 13, C: 15, D: 3 }), { A: 3, B: 13, C: 15, D: 3 });
+  // 33 người hiện tại: ô C16 còn trống chờ người thứ 34
+  assert.deepEqual(quotaOf({ A: 3, B: 12, C: 15, D: 3 }), { A: 3, B: 12, C: 16, D: 3 });
+  assert.deepEqual(quotaOf({ A: 3, B: 14, C: 14, D: 3 }), { A: 3, B: 14, C: 14, D: 3 });
+  // Quá 2 cặp C–C hoặc quá 5 cặp Bảng 10 thì không thêm ô, người thừa hiện dư
+  assert.deepEqual(quotaOf({ A: 3, B: 12, C: 19, D: 3 }), { A: 3, B: 12, C: 16, D: 3 });
+  assert.deepEqual(quotaOf({ A: 3, B: 16, C: 16, D: 3 }), { A: 3, B: 14, C: 14, D: 3 });
+  assert.deepEqual(levelQuotaOf({}), { A: 3, B: 13, C: 13, D: 3 });
+});
+
+test('cặp C–C nằm ở Bảng 10, ngay sau cặp B–C cuối cùng', () => {
+  const haiCapCC = teamSlotsOf({ A: 3, B: 12, C: 16, D: 3 });
+  assert.deepEqual(['10-1', '10-2', '10-3', '10-4', '10-5'].map(code => haiCapCC[code]),
+    [['B10', 'C10'], ['B11', 'C11'], ['B12', 'C12'], ['C13', 'C14'], ['C15', 'C16']]);
+  const motCapCC = teamSlotsOf({ A: 3, B: 13, C: 15, D: 3 });
+  assert.deepEqual(motCapCC['10-5'], ['C14', 'C15']);
+  assert.equal(Object.keys(motCapCC).length, 17);
+  for (const code of Object.keys(haiCapCC).filter(teamCode => !teamCode.startsWith('10-'))) {
+    assert.deepEqual(haiCapCC[code], SPEC_TABLE[code], code);
+  }
+});
+
+test('17 cặp: Bảng 10 có 5 cặp đánh 10 trận trong 7 lượt, bảng khác nghỉ 1 lượt cho mượn sân', () => {
+  const { entries, players } = buildRosterByCount({ A: 3, B: 12, C: 16, D: 3 });
+  const giai17 = buildTtpm16(FAKE_META, entries, players);
+  const dsTranBang = giai17.matches.filter(match => match.stage === 'G');
+  assert.equal(dsTranBang.length, 28);
+  assert.deepEqual(giai17.events[0].groups['10'], ['10-1', '10-2', '10-3', '10-4', '10-5']);
+  assert.deepEqual(giai17.events[0].teams['10-5'], ['VĐV C15', 'VĐV C16']);
+  assert.deepEqual(new Set(dsTranBang.map(match => match.round)), new Set([1, 2, 3, 4, 5, 6, 7]));
+
+  const dsLuotSan = new Set(giai17.matches.map(match => `${match.round}-${match.court}`));
+  assert.equal(dsLuotSan.size, giai17.matches.length, 'hai trận trùng sân trong một lượt');
+  const soTranTheoDoi = {};
+  const doiTheoLuot = new Map();
+  for (const match of dsTranBang) {
+    const dsDoiTrongLuot = doiTheoLuot.get(match.round) ?? new Set();
+    for (const code of [match.t1, match.t2]) {
+      soTranTheoDoi[code] = (soTranTheoDoi[code] ?? 0) + 1;
+      assert.ok(!dsDoiTrongLuot.has(code), `${code} trùng lượt ${match.round}`);
+      dsDoiTrongLuot.add(code);
+    }
+    doiTheoLuot.set(match.round, dsDoiTrongLuot);
+  }
+  for (const [code, soTran] of Object.entries(soTranTheoDoi)) assert.equal(soTran, code.startsWith('10-') ? 4 : 3, code);
+  // Vòng tròn đủ: mỗi cặp đội trong Bảng 10 gặp nhau đúng một lần
+  const dsCapGap = dsTranBang.filter(match => match.group === '10').map(match => [match.t1, match.t2].sort().join('|'));
+  assert.equal(new Set(dsCapGap).size, 10);
+
+  const byIdGiai17 = Object.fromEntries(giai17.matches.map(match => [match.id, match]));
+  assert.deepEqual([byIdGiai17['DT-SF1'].round, byIdGiai17['DT-SF2'].round, byIdGiai17['DT-F'].round], [8, 8, 9]);
+  assert.deepEqual([giai17.rounds[7], giai17.rounds[8], giai17.rounds[9]], ['17:35', '17:55', '18:20']);
+  assert.deepEqual(giai17.drawLayout.levelQuota, { A: 3, B: 12, C: 16, D: 3 });
 });

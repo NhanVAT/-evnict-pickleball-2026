@@ -4,24 +4,89 @@
 export const TTPM16_FORMAT_ID = 'ttpm16';
 export const TTPM16_EVENT_ID = 'DT';
 export const TTPM16_LEVELS = ['A', 'B', 'C', 'D'];
-// Cơ cấu 32 VĐV theo điều lệ v2.2: 3 cặp A–D, 13 cặp B–C
+// Cơ cấu gốc 32 VĐV (điều lệ v2.2): 3 cặp A–D, 13 cặp B–C. Cơ cấu thật của giải tính bằng levelQuotaOf.
 export const TTPM16_LEVEL_QUOTA = Object.freeze({ A: 3, B: 13, C: 13, D: 3 });
 export const TTPM16_GROUPS = ['7', '8', '9', '10'];
 
-// Ô bốc thăm quyết định cặp và bảng (spec §3). Mã đội `<bảng>-<số>`; VĐV trình cao hơn đứng trước.
-export const TTPM16_TEAM_SLOTS = Object.freeze({
-  '7-1': ['A1', 'D1'], '8-1': ['A2', 'D2'], '9-1': ['A3', 'D3'], '10-1': ['B10', 'C10'],
-  '7-2': ['B1', 'C1'], '8-2': ['B4', 'C4'], '9-2': ['B7', 'C7'], '10-2': ['B11', 'C11'],
-  '7-3': ['B2', 'C2'], '8-3': ['B5', 'C5'], '9-3': ['B8', 'C8'], '10-3': ['B12', 'C12'],
-  '7-4': ['B3', 'C3'], '8-4': ['B6', 'C6'], '9-4': ['B9', 'C9'], '10-4': ['B13', 'C13'],
-});
+// Bảng 7, 8, 9 cố định: cặp A–D ở số 1 + 3 cặp B–C. Bảng 10 nhận phần còn lại (4–5 cặp).
+const SEEDED_GROUPS = ['7', '8', '9'];
+const LAST_GROUP = '10';
+const SEED_PAIR_COUNT = SEEDED_GROUPS.length;
+const BC_PAIRS_PER_SEEDED_GROUP = 3;
+const BC_SLOTS_IN_SEEDED_GROUPS = SEEDED_GROUPS.length * BC_PAIRS_PER_SEEDED_GROUP;
+const LAST_GROUP_MIN_TEAMS = 4;
+const LAST_GROUP_MAX_TEAMS = 5;
+// Người dùng chốt 28/12/2026: thiếu B thì C dư tự ghép cặp C–C (1 hoặc 2 cặp), dồn về Bảng 10 (bảng không có A–D)
+const MAX_CC_PAIRS = 2;
 
-// Vòng tròn 4 đội: thứ tự cặp số trong bảng theo lượt 1…6
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+// Số ô mỗi trình theo số VĐV đã nhận. A, D cố định 3. Số cặp C–C = nửa phần C dư so với B (làm tròn lên,
+// tối đa 2), số ô B giữ cho Bảng 10 có 4–5 cặp. Người vượt quá số ô hiện "dư" ở tab bốc thăm.
+export function levelQuotaOf(entries) {
+  const soVdvTheoTrinh = Object.fromEntries(TTPM16_LEVELS.map(level => [level, 0]));
+  for (const entry of Object.values(entries ?? {})) {
+    if (entry?.level in soVdvTheoTrinh) soVdvTheoTrinh[entry.level]++;
+  }
+  const soCapCC = clamp(Math.ceil((soVdvTheoTrinh.C - soVdvTheoTrinh.B) / 2), 0, MAX_CC_PAIRS);
+  const soOB = clamp(soVdvTheoTrinh.B,
+    BC_SLOTS_IN_SEEDED_GROUPS + LAST_GROUP_MIN_TEAMS - soCapCC,
+    BC_SLOTS_IN_SEEDED_GROUPS + LAST_GROUP_MAX_TEAMS - soCapCC);
+  return { A: SEED_PAIR_COUNT, B: soOB, C: soOB + 2 * soCapCC, D: SEED_PAIR_COUNT };
+}
+
+// Ô bốc thăm quyết định cặp và bảng (spec §3). Mã đội `<bảng>-<số>`; VĐV trình cao hơn đứng trước.
+// Bảng 10: các cặp B–C còn lại, rồi cặp C–C (C14–C15… sau ô C cuối cùng đã ghép với B).
+export function teamSlotsOf(levelQuota) {
+  const teamSlots = {};
+  SEEDED_GROUPS.forEach((group, groupIndex) => {
+    teamSlots[`${group}-1`] = [`A${groupIndex + 1}`, `D${groupIndex + 1}`];
+    for (let order = 2; order <= BC_PAIRS_PER_SEEDED_GROUP + 1; order++) {
+      const soO = groupIndex * BC_PAIRS_PER_SEEDED_GROUP + order - 1;
+      teamSlots[`${group}-${order}`] = [`B${soO}`, `C${soO}`];
+    }
+  });
+  let lastGroupOrder = 1;
+  for (let soO = BC_SLOTS_IN_SEEDED_GROUPS + 1; soO <= levelQuota.B; soO++) {
+    teamSlots[`${LAST_GROUP}-${lastGroupOrder++}`] = [`B${soO}`, `C${soO}`];
+  }
+  for (let soO = levelQuota.B + 1; soO < levelQuota.C; soO += 2) {
+    teamSlots[`${LAST_GROUP}-${lastGroupOrder++}`] = [`C${soO}`, `C${soO + 1}`];
+  }
+  return teamSlots;
+}
+
+// Vòng tròn 4 đội: thứ tự cặp số trong bảng, đánh lần lượt trên sân của bảng
 const GROUP_ROUND_PAIRS = [[1, 2], [3, 4], [1, 3], [2, 4], [1, 4], [2, 3]];
 
-export const TTPM16_ROUND_TIMES = Object.freeze({
-  1: '16:05', 2: '16:20', 3: '16:35', 4: '16:50', 5: '17:05', 6: '17:20', 7: '17:40', 8: '18:05',
-});
+// Bảng 10 có 5 đội: 10 trận trong 7 lượt. Lượt 1–3 đánh 2 trận, trận thứ hai mượn sân của bảng 7/8/9
+// đang nghỉ lượt đó (các cặp bảng nghỉ làm trọng tài). Mỗi đội đúng 4 trận, không đội nào 2 trận một lượt.
+const FIVE_TEAM_SCHEDULE = [
+  { round: 1, pair: [1, 2] }, { round: 1, pair: [3, 4], borrowedGroup: '7' },
+  { round: 2, pair: [1, 3] }, { round: 2, pair: [2, 5], borrowedGroup: '8' },
+  { round: 3, pair: [1, 4] }, { round: 3, pair: [3, 5], borrowedGroup: '9' },
+  { round: 4, pair: [2, 4] }, { round: 5, pair: [1, 5] }, { round: 6, pair: [2, 3] }, { round: 7, pair: [4, 5] },
+];
+const FIVE_TEAM_GROUP_ROUNDS = 7;
+const FOUR_TEAM_GROUP_ROUNDS = GROUP_ROUND_PAIRS.length;
+
+const FIRST_ROUND_MINUTES = 16 * 60 + 5;
+const GROUP_ROUND_GAP_MINUTES = 15;
+const SEMIFINAL_GAP_MINUTES = 20;
+const FINAL_GAP_MINUTES = 25;
+
+const clockText = phutTrongNgay => `${String(Math.floor(phutTrongNgay / 60)).padStart(2, '0')}:${String(phutTrongNgay % 60).padStart(2, '0')}`;
+
+// Giờ từng lượt: vòng bảng cách 15', bán kết sau lượt bảng cuối 20', chung kết sau bán kết 25'
+export function roundTimesOf(soLuotVongBang) {
+  const phutTheoLuot = {};
+  for (let round = 1; round <= soLuotVongBang; round++) phutTheoLuot[round] = FIRST_ROUND_MINUTES + (round - 1) * GROUP_ROUND_GAP_MINUTES;
+  phutTheoLuot[soLuotVongBang + 1] = phutTheoLuot[soLuotVongBang] + SEMIFINAL_GAP_MINUTES;
+  phutTheoLuot[soLuotVongBang + 2] = phutTheoLuot[soLuotVongBang + 1] + FINAL_GAP_MINUTES;
+  return Object.fromEntries(Object.entries(phutTheoLuot).map(([round, phut]) => [round, clockText(phut)]));
+}
+
+export const TTPM16_ROUND_TIMES = Object.freeze(roundTimesOf(FOUR_TEAM_GROUP_ROUNDS));
 
 export const TTPM16_COURT_NAMES = Object.freeze({ 7: 'Sân 7', 8: 'Sân 8', 9: 'Sân 9', 10: 'Sân 10' });
 
@@ -37,59 +102,75 @@ export const TTPM16_FORMAT = Object.freeze({
 
 export const slotLabel = (level, slot) => `${level}${slot}`;
 
-function isValidEntry(entry) {
-  const quota = TTPM16_LEVEL_QUOTA[entry?.level];
+function isValidEntry(entry, levelQuota) {
+  const quota = levelQuota[entry?.level];
   return Boolean(quota) && Number.isInteger(entry.slot) && entry.slot >= 1 && entry.slot <= quota;
 }
 
 // { 'A1': [playerId, …] } — một ô có hơn một người là bốc thăm trùng, BTC cần sửa
-export function groupEntriesBySlot(entries) {
+export function groupEntriesBySlot(entries, levelQuota = levelQuotaOf(entries)) {
   const playerIdsBySlot = {};
   for (const playerId of Object.keys(entries ?? {}).sort()) {
     const entry = entries[playerId];
-    if (!isValidEntry(entry)) continue;
+    if (!isValidEntry(entry, levelQuota)) continue;
     const label = slotLabel(entry.level, entry.slot);
     (playerIdsBySlot[label] ??= []).push(playerId);
   }
   return playerIdsBySlot;
 }
 
-function buildGroupMatches(group) {
-  return GROUP_ROUND_PAIRS.map(([first, second], index) => ({
-    id: `${TTPM16_EVENT_ID}-G${group}-${index + 1}`,
-    event: TTPM16_EVENT_ID, stage: 'G', label: `Bảng ${group}`, group,
-    round: index + 1, court: Number(group),
-    t1: `${group}-${first}`, t2: `${group}-${second}`,
-  }));
+const groupMatch = ({ group, matchNumber, round, court, pair: [first, second] }) => ({
+  id: `${TTPM16_EVENT_ID}-G${group}-${matchNumber}`,
+  event: TTPM16_EVENT_ID, stage: 'G', label: `Bảng ${group}`, group,
+  round, court, t1: `${group}-${first}`, t2: `${group}-${second}`,
+});
+
+// Bảng 4 đội đánh trên sân của mình. Khi Bảng 10 có 5 đội, bảng 7/8/9 nghỉ đúng lượt cho Bảng 10 mượn sân.
+function buildFourTeamGroupMatches(group, dsLuotNghi) {
+  const dsLuotDanh = Array.from({ length: FOUR_TEAM_GROUP_ROUNDS + dsLuotNghi.length }, (_, index) => index + 1)
+    .filter(round => !dsLuotNghi.includes(round));
+  return GROUP_ROUND_PAIRS.map((pair, index) => groupMatch({ group, matchNumber: index + 1, round: dsLuotDanh[index], court: Number(group), pair }));
 }
 
-function buildKnockoutMatches() {
+function buildFiveTeamGroupMatches(group) {
+  return FIVE_TEAM_SCHEDULE.map(({ round, pair, borrowedGroup }, index) =>
+    groupMatch({ group, matchNumber: index + 1, round, court: Number(borrowedGroup ?? group), pair }));
+}
+
+function buildKnockoutMatches(semifinalRound) {
   const knockoutMatch = ({ code, stage, label, round, court, src1, src2 }) => ({ id: `${TTPM16_EVENT_ID}-${code}`, event: TTPM16_EVENT_ID, stage, label, round, court, src1, src2 });
   return [
-    knockoutMatch({ code: 'SF1', stage: 'SF', label: 'Bán kết 1', round: 7, court: 7, src1: { group: '7', rank: 1 }, src2: { group: '10', rank: 1 } }),
-    knockoutMatch({ code: 'SF2', stage: 'SF', label: 'Bán kết 2', round: 7, court: 8, src1: { group: '8', rank: 1 }, src2: { group: '9', rank: 1 } }),
-    knockoutMatch({ code: 'F', stage: 'F', label: 'Chung kết', round: 8, court: 7, src1: { winner: `${TTPM16_EVENT_ID}-SF1` }, src2: { winner: `${TTPM16_EVENT_ID}-SF2` } }),
+    knockoutMatch({ code: 'SF1', stage: 'SF', label: 'Bán kết 1', round: semifinalRound, court: 7, src1: { group: '7', rank: 1 }, src2: { group: '10', rank: 1 } }),
+    knockoutMatch({ code: 'SF2', stage: 'SF', label: 'Bán kết 2', round: semifinalRound, court: 8, src1: { group: '8', rank: 1 }, src2: { group: '9', rank: 1 } }),
+    knockoutMatch({ code: 'F', stage: 'F', label: 'Chung kết', round: semifinalRound + 1, court: 7, src1: { winner: `${TTPM16_EVENT_ID}-SF1` }, src2: { winner: `${TTPM16_EVENT_ID}-SF2` } }),
   ];
 }
 
 // meta: /clb/tournaments/{id}/meta; entries: { playerId: { level, slot } }; players: /clb/players
 export function buildTtpm16(meta, entries, players) {
-  const playerIdsBySlot = groupEntriesBySlot(entries);
+  const levelQuota = levelQuotaOf(entries);
+  const teamSlots = teamSlotsOf(levelQuota);
+  const playerIdsBySlot = groupEntriesBySlot(entries, levelQuota);
   const playerIdAt = label => playerIdsBySlot[label]?.[0] ?? null;
   const nameAt = label => players?.[playerIdAt(label)]?.name ?? label;
 
   const teams = {};
   const playersOfTeam = {};
-  for (const [code, labels] of Object.entries(TTPM16_TEAM_SLOTS)) {
+  for (const [code, labels] of Object.entries(teamSlots)) {
     const playerIds = labels.map(playerIdAt);
     playersOfTeam[code] = playerIds;
     // Ô chưa bốc thăm vẫn có tên để lịch đấu hiển thị được ngay: "A1 – D1"
     teams[code] = playerIds.some(Boolean) ? labels.map(nameAt) : [labels.join(' – ')];
   }
 
-  const groups = Object.fromEntries(TTPM16_GROUPS.map(group => [group, [1, 2, 3, 4].map(order => `${group}-${order}`)]));
-  const groupMatches = TTPM16_GROUPS.flatMap(buildGroupMatches)
-    .sort((a, b) => a.round - b.round || a.court - b.court);
+  const groups = Object.fromEntries(TTPM16_GROUPS.map(group => [group, Object.keys(teamSlots).filter(code => code.split('-')[0] === group)]));
+  const isLastGroupFiveTeams = groups[LAST_GROUP].length === LAST_GROUP_MAX_TEAMS;
+  const soLuotVongBang = isLastGroupFiveTeams ? FIVE_TEAM_GROUP_ROUNDS : FOUR_TEAM_GROUP_ROUNDS;
+  const luotNghiTheoBang = Object.fromEntries(FIVE_TEAM_SCHEDULE.filter(lich => lich.borrowedGroup).map(lich => [lich.borrowedGroup, lich.round]));
+  const groupMatches = [
+    ...SEEDED_GROUPS.flatMap(group => buildFourTeamGroupMatches(group, isLastGroupFiveTeams ? [luotNghiTheoBang[group]] : [])),
+    ...(isLastGroupFiveTeams ? buildFiveTeamGroupMatches(LAST_GROUP) : buildFourTeamGroupMatches(LAST_GROUP, [])),
+  ].sort((a, b) => a.round - b.round || a.court - b.court);
 
   return {
     title: meta?.name ?? '',
@@ -99,12 +180,14 @@ export function buildTtpm16(meta, entries, players) {
     venue: meta?.venue ?? '',
     hours: meta?.hours ?? '',
     courts: TTPM16_GROUPS.length,
-    rounds: { ...TTPM16_ROUND_TIMES },
+    rounds: roundTimesOf(soLuotVongBang),
     courtNames: { ...TTPM16_COURT_NAMES },
     format: { ...TTPM16_FORMAT },
     events: [{ id: TTPM16_EVENT_ID, name: 'Đôi tự do', groups, teams }],
     teamPlayers: { [TTPM16_EVENT_ID]: playersOfTeam },
-    matches: [...groupMatches, ...buildKnockoutMatches()],
+    matches: [...groupMatches, ...buildKnockoutMatches(soLuotVongBang + 1)],
+    // Tab bốc thăm đọc cơ cấu ô từ đây để khớp đúng cách ghép cặp ở trên
+    drawLayout: { levelQuota, teamSlots },
   };
 }
 
