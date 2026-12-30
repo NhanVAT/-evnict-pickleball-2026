@@ -53,8 +53,10 @@ test('gộp VĐV: /clb/players thắng từng trường, VĐV chỉ có ở gi�
   assert.deepEqual(mergePlayers(null, undefined), {});
 });
 
-test('đếm đăng ký: bỏ người bị loại, giải chưa có đăng ký thì 0', () => {
-  assert.equal(countActiveRegistrations(tournamentWithRegistrations), 3);
+test('đếm đăng ký: bỏ người bị loại, cộng VĐV do BTC thêm, giải chưa có đăng ký thì 0', () => {
+  // 3 đăng ký còn hiệu lực (r1, r3, r4) + vdv-moi do BTC thêm; vdv-mot đã gắn với r1 nên không đếm lại
+  assert.equal(countActiveRegistrations(tournamentWithRegistrations), 4);
+  assert.equal(countActiveRegistrations({ entries: { 'vdv-x': { level: 'A' }, 'vdv-y': { level: 'B' } } }), 2);
   assert.equal(countActiveRegistrations({ meta: FAKE_META }), 0);
   assert.equal(countActiveRegistrations(undefined), 0);
 });

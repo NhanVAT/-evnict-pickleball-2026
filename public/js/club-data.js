@@ -54,9 +54,10 @@ export function mergePlayers(legacyPlayers, clubPlayers) {
 
 const isRejected = (tournamentNode, registrationId) => tournamentNode?.review?.[registrationId]?.status === REVIEW_STATUS.REJECTED;
 
-// Số người đã đăng ký = mọi đăng ký trừ người bị BTC loại
+// Số người đã đăng ký = mọi đăng ký trừ người bị BTC loại, cộng VĐV do BTC thêm thẳng (có entries, không có đăng ký).
+// Đếm đúng như số dòng tab Danh sách để thanh "x/34" khớp danh sách (người dùng báo lệch 31/34 ngày 30/12/2026).
 export function countActiveRegistrations(tournamentNode) {
-  return Object.keys(tournamentNode?.registrations ?? {}).filter(registrationId => !isRejected(tournamentNode, registrationId)).length;
+  return buildRegistrationRows(tournamentNode).length;
 }
 
 // Dựng đối tượng giải `t` cho giải trong /clb; thể thức chưa hỗ trợ thì trả null để trang báo rõ
