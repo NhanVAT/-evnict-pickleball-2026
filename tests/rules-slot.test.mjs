@@ -24,6 +24,7 @@ test('luật slot cho ghi ô lớn nhất của mọi cơ cấu levelQuotaOf sin
   const dsCoCau = [
     { A: 3, B: 13, C: 13, D: 3 }, { A: 3, B: 12, C: 16, D: 3 }, { A: 3, B: 13, C: 15, D: 3 },
     { A: 3, B: 14, C: 14, D: 3 }, { A: 3, B: 20, C: 25, D: 3 },
+    { A: 5, B: 11, C: 13, D: 5 }, { A: 9, B: 9, C: 20, D: 9 },
   ];
   for (const coCau of dsCoCau) {
     for (const [level, quota] of Object.entries(levelQuotaOf(rosterOf(coCau)))) {
@@ -33,8 +34,9 @@ test('luật slot cho ghi ô lớn nhất của mọi cơ cấu levelQuotaOf sin
 });
 
 test('luật slot chặn ô vượt giới hạn từng trình, số 0, số lẻ thập phân và chuỗi', () => {
-  assert.equal(isSlotAllowed('A', 4), false);
-  assert.equal(isSlotAllowed('D', 4), false);
+  assert.equal(isSlotAllowed('A', 6), false);
+  assert.equal(isSlotAllowed('D', 6), false);
+  assert.equal(isSlotAllowed('D', 5), true);
   assert.equal(isSlotAllowed('B', 15), false);
   assert.equal(isSlotAllowed('C', 17), false);
   assert.equal(isSlotAllowed('C', 0), false);

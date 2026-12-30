@@ -147,6 +147,30 @@ test('số ô theo số VĐV: thiếu B thì C dư thành cặp C–C, tối đa
   assert.deepEqual(levelQuotaOf({}), { A: 3, B: 13, C: 13, D: 3 });
 });
 
+test('số ô theo số VĐV: A, D có 4–5 người thì thêm cặp A–D, Bảng 10 vẫn 4–5 cặp', () => {
+  const quotaOf = soVdvTheoTrinh => levelQuotaOf(buildRosterByCount(soVdvTheoTrinh).entries);
+  // Danh sách chốt 30/12/2026
+  assert.deepEqual(quotaOf({ A: 5, B: 11, C: 13, D: 5 }), { A: 5, B: 11, C: 13, D: 5 });
+  assert.deepEqual(quotaOf({ A: 4, B: 12, C: 14, D: 4 }), { A: 4, B: 12, C: 14, D: 4 });
+  // A, D lệch nhau: số cặp theo trình ít người hơn, người thừa hiện dư
+  assert.deepEqual(quotaOf({ A: 5, B: 11, C: 13, D: 4 }), { A: 4, B: 11, C: 13, D: 4 });
+  // Quá 5 cặp A–D không thêm ô; 2 cặp A–D vào Bảng 10 thì B–C còn chỗ tối đa cho Bảng 10 đủ 5 cặp
+  assert.deepEqual(quotaOf({ A: 7, B: 14, C: 14, D: 7 }), { A: 5, B: 12, C: 12, D: 5 });
+  assert.deepEqual(quotaOf({ A: 5, B: 9, C: 15, D: 5 }), { A: 5, B: 9, C: 13, D: 5 });
+});
+
+test('A5 D5: cặp A–D thứ 4, 5 đứng đầu Bảng 10, tiếp theo B–C rồi C–C', () => {
+  const teamSlots = teamSlotsOf({ A: 5, B: 11, C: 13, D: 5 });
+  assert.equal(Object.keys(teamSlots).length, 17);
+  assert.deepEqual(['10-1', '10-2', '10-3', '10-4', '10-5'].map(code => teamSlots[code]),
+    [['A4', 'D4'], ['A5', 'D5'], ['B10', 'C10'], ['B11', 'C11'], ['C12', 'C13']]);
+  for (const code of Object.keys(teamSlots).filter(teamCode => !teamCode.startsWith('10-'))) {
+    assert.deepEqual(teamSlots[code], SPEC_TABLE[code], code);
+  }
+  const dsO = Object.values(teamSlots).flat();
+  assert.equal(new Set(dsO).size, 34, 'một ô bị dùng hai lần');
+});
+
 test('cặp C–C nằm ở Bảng 10, ngay sau cặp B–C cuối cùng', () => {
   const haiCapCC = teamSlotsOf({ A: 3, B: 12, C: 16, D: 3 });
   assert.deepEqual(['10-1', '10-2', '10-3', '10-4', '10-5'].map(code => haiCapCC[code]),

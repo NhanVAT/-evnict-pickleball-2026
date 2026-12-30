@@ -11,32 +11,37 @@ export const TTPM16_GROUPS = ['7', '8', '9', '10'];
 // Bảng 7, 8, 9 cố định: cặp A–D ở số 1 + 3 cặp B–C. Bảng 10 nhận phần còn lại (4–5 cặp).
 const SEEDED_GROUPS = ['7', '8', '9'];
 const LAST_GROUP = '10';
-const SEED_PAIR_COUNT = SEEDED_GROUPS.length;
+const MIN_AD_PAIRS = SEEDED_GROUPS.length;
+// Người dùng chốt 30/12/2026 (A 5, D 5): A–D có 4–5 cặp thì cặp A–D thứ 4, 5 vào đầu Bảng 10 để bảng nào cũng có A
+const MAX_AD_PAIRS = 5;
 const BC_PAIRS_PER_SEEDED_GROUP = 3;
 const BC_SLOTS_IN_SEEDED_GROUPS = SEEDED_GROUPS.length * BC_PAIRS_PER_SEEDED_GROUP;
 const LAST_GROUP_MIN_TEAMS = 4;
 const LAST_GROUP_MAX_TEAMS = 5;
-// Người dùng chốt 28/12/2026: thiếu B thì C dư tự ghép cặp C–C (1 hoặc 2 cặp), dồn về Bảng 10 (bảng không có A–D)
+// Người dùng chốt 28/12/2026: thiếu B thì C dư tự ghép cặp C–C (1 hoặc 2 cặp), dồn về Bảng 10, sau các cặp B–C
 const MAX_CC_PAIRS = 2;
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
-// Số ô mỗi trình theo số VĐV đã nhận. A, D cố định 3. Số cặp C–C = nửa phần C dư so với B (làm tròn lên,
-// tối đa 2), số ô B giữ cho Bảng 10 có 4–5 cặp. Người vượt quá số ô hiện "dư" ở tab bốc thăm.
+// Số ô mỗi trình theo số VĐV đã nhận. Số cặp A–D = số người ít hơn giữa A và D, trong khoảng 3–5.
+// Số cặp C–C = nửa phần C dư so với B (làm tròn lên, tối đa 2, không vượt chỗ trống của Bảng 10).
+// Số ô B giữ cho Bảng 10 có 4–5 cặp. Người vượt quá số ô hiện "dư" ở tab bốc thăm.
 export function levelQuotaOf(entries) {
   const soVdvTheoTrinh = Object.fromEntries(TTPM16_LEVELS.map(level => [level, 0]));
   for (const entry of Object.values(entries ?? {})) {
     if (entry?.level in soVdvTheoTrinh) soVdvTheoTrinh[entry.level]++;
   }
-  const soCapCC = clamp(Math.ceil((soVdvTheoTrinh.C - soVdvTheoTrinh.B) / 2), 0, MAX_CC_PAIRS);
+  const soCapAD = clamp(Math.min(soVdvTheoTrinh.A, soVdvTheoTrinh.D), MIN_AD_PAIRS, MAX_AD_PAIRS);
+  const soCapADBang10 = soCapAD - MIN_AD_PAIRS;
+  const soCapCC = clamp(Math.ceil((soVdvTheoTrinh.C - soVdvTheoTrinh.B) / 2), 0, Math.min(MAX_CC_PAIRS, LAST_GROUP_MAX_TEAMS - soCapADBang10));
   const soOB = clamp(soVdvTheoTrinh.B,
-    BC_SLOTS_IN_SEEDED_GROUPS + LAST_GROUP_MIN_TEAMS - soCapCC,
-    BC_SLOTS_IN_SEEDED_GROUPS + LAST_GROUP_MAX_TEAMS - soCapCC);
-  return { A: SEED_PAIR_COUNT, B: soOB, C: soOB + 2 * soCapCC, D: SEED_PAIR_COUNT };
+    Math.max(BC_SLOTS_IN_SEEDED_GROUPS, BC_SLOTS_IN_SEEDED_GROUPS + LAST_GROUP_MIN_TEAMS - soCapADBang10 - soCapCC),
+    BC_SLOTS_IN_SEEDED_GROUPS + LAST_GROUP_MAX_TEAMS - soCapADBang10 - soCapCC);
+  return { A: soCapAD, B: soOB, C: soOB + 2 * soCapCC, D: soCapAD };
 }
 
 // Ô bốc thăm quyết định cặp và bảng (spec §3). Mã đội `<bảng>-<số>`; VĐV trình cao hơn đứng trước.
-// Bảng 10: các cặp B–C còn lại, rồi cặp C–C (C14–C15… sau ô C cuối cùng đã ghép với B).
+// Bảng 10: cặp A–D thứ 4, 5 (nếu có), các cặp B–C còn lại, rồi cặp C–C (sau ô C cuối cùng đã ghép với B).
 export function teamSlotsOf(levelQuota) {
   const teamSlots = {};
   SEEDED_GROUPS.forEach((group, groupIndex) => {
@@ -47,6 +52,9 @@ export function teamSlotsOf(levelQuota) {
     }
   });
   let lastGroupOrder = 1;
+  for (let soO = MIN_AD_PAIRS + 1; soO <= levelQuota.A; soO++) {
+    teamSlots[`${LAST_GROUP}-${lastGroupOrder++}`] = [`A${soO}`, `D${soO}`];
+  }
   for (let soO = BC_SLOTS_IN_SEEDED_GROUPS + 1; soO <= levelQuota.B; soO++) {
     teamSlots[`${LAST_GROUP}-${lastGroupOrder++}`] = [`B${soO}`, `C${soO}`];
   }
