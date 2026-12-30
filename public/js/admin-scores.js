@@ -95,7 +95,7 @@ export function createScoresTab(ctx) {
           <td>${row.rank}</td><td class="l"><span class="code">${esc(row.code)}</span> ${esc(nameOf(tournament.t, eventId, row.code))}</td>
           <td>${row.played}</td><td>${row.won}</td><td>${row.lost}</td><td>${row.diff > 0 ? '+' : ''}${row.diff}</td><td><b>${row.pts}</b></td></tr>`).join('')}</tbody>
       </table>
-      ${standing.needsTiebreak ? '<p class="note">Bằng mọi chỉ số, bán kết đang chờ BTC chốt thứ tự ở mục Xử lý bằng điểm.</p>' : ''}
+      ${standing.needsTiebreak ? '<p class="note">Bằng mọi chỉ số, vòng loại trực tiếp đang chờ BTC chốt thứ tự ở mục Xử lý bằng điểm.</p>' : ''}
     </article>`;
   }
 

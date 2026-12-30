@@ -57,17 +57,17 @@ test('đối đầu: 3 đội bằng số trận thắng thì bỏ đối đầu
   assert.equal(groupResult.needsTiebreak, false);
 });
 
-test('chỉ nhất bảng đi tiếp: hòa hoàn toàn ở hạng 2–4 không cần BTC xử', () => {
+test('nhất, nhì đi tiếp: ba đội hòa hoàn toàn ở hạng 2–4 phải chờ BTC xử; nếu chỉ nhất đi tiếp thì không', () => {
   // 7-1 thắng cả 3; 7-2 > 7-3 > 7-4 > 7-2 cùng tỷ số 11–5 → ba đội bằng mọi chỉ số
   const scores = groupScores('7', [[11, 0], [11, 5], [11, 0], [5, 11], [11, 0], [11, 5]]);
   const groupResult = computeGroup(t, 'DT', '7', scores);
   assert.equal(groupResult.rows[0].code, '7-1');
   assert.deepEqual(groupResult.rows.slice(1).map(row => [row.diff, row.pf]), [[-11, 16], [-11, 16], [-11, 16]]);
-  assert.equal(groupResult.needsTiebreak, false);
-  assert.equal(groupResult.pointsTie, false);
-  // Cùng tỷ số nhưng 2 đội đi tiếp như giải cũ thì phải chờ BTC
-  const twoAdvance = computeGroup(withFormat({ advancePerGroup: 2 }), 'DT', '7', scores);
-  assert.equal(twoAdvance.needsTiebreak, true);
+  assert.equal(groupResult.needsTiebreak, true);
+  assert.equal(groupResult.pointsTie, true);
+  // Cùng tỷ số nhưng chỉ nhất bảng đi tiếp (thể thức trước 30/12/2026) thì hạng 2–4 không quyết định gì
+  const oneAdvance = computeGroup(withFormat({ advancePerGroup: 1 }), 'DT', '7', scores);
+  assert.equal(oneAdvance.needsTiebreak, false);
 });
 
 test('hòa hoàn toàn ở ngôi nhất: chờ BTC; thứ tự BTC chốt vẫn áp dụng', () => {
@@ -76,20 +76,26 @@ test('hòa hoàn toàn ở ngôi nhất: chờ BTC; thứ tự BTC chốt vẫn 
   const groupResult = computeGroup(t, 'DT', '7', scores);
   assert.equal(groupResult.needsTiebreak, true);
   const view = buildView(t, scores);
-  assert.equal(view.byId['DT-SF1'].team1, null);
-  assert.equal(view.byId['DT-SF1'].hint1, 'Nhất bảng 7');
+  assert.equal(view.byId['DT-QF1'].team1, null);
+  assert.equal(view.byId['DT-QF1'].hint1, 'Nhất bảng 7');
+  assert.equal(view.byId['DT-QF2'].hint2, 'Nhì bảng 7');
   const overridden = computeGroup(t, 'DT', '7', scores, ['7-3', '7-2', '7-1', '7-4']);
   assert.deepEqual([overridden.overridden, overridden.needsTiebreak, overridden.rows[0].code], [true, false, '7-3']);
 });
 
-test('nhất bảng điền vào bán kết, thắng bán kết điền vào chung kết', () => {
-  // Đội số 1 mỗi bảng thắng hết: 1–2, 3–4, 1–3, 2–4, 1–4, 2–3 đều đội đứng trước thắng
+test('nhất, nhì bảng điền vào tứ kết chéo, thắng tứ kết vào bán kết, thắng bán kết vào chung kết', () => {
+  // 1–2, 3–4, 1–3, 2–4, 1–4, 2–3 đều đội đứng trước thắng → mỗi bảng xếp hạng đúng thứ tự số 1, 2, 3, 4
   const scores = Object.assign({}, ...['7', '8', '9', '10'].map(group => groupScores(group, Array(6).fill([11, 3]))));
   let view = buildView(t, scores);
-  assert.deepEqual([view.byId['DT-SF1'].team1, view.byId['DT-SF1'].team2], ['7-1', '10-1']);
-  assert.deepEqual([view.byId['DT-SF2'].team1, view.byId['DT-SF2'].team2], ['8-1', '9-1']);
+  const doiCuaTran = id => [view.byId[id].team1, view.byId[id].team2];
+  assert.deepEqual(['DT-QF1', 'DT-QF2', 'DT-QF3', 'DT-QF4'].map(doiCuaTran),
+    [['7-1', '8-2'], ['8-1', '7-2'], ['9-1', '10-2'], ['10-1', '9-2']]);
+  assert.deepEqual(doiCuaTran('DT-SF1'), [null, null]);
+  Object.assign(scores, { 'DT-QF1': done(11, 9), 'DT-QF2': done(8, 11), 'DT-QF3': done(11, 5), 'DT-QF4': done(13, 11) });
+  view = buildView(t, scores);
+  assert.deepEqual([doiCuaTran('DT-SF1'), doiCuaTran('DT-SF2')], [['7-1', '9-1'], ['7-2', '10-1']]);
   Object.assign(scores, { 'DT-SF1': done(9, 11), 'DT-SF2': done(13, 11), 'DT-F': done(11, 7) });
   view = buildView(t, scores);
-  assert.deepEqual([view.byId['DT-F'].team1, view.byId['DT-F'].team2], ['10-1', '8-1']);
-  assert.deepEqual(view.podium.DT, { champion: '10-1', runnerUp: '8-1', thirds: ['7-1', '9-1'] });
+  assert.deepEqual(doiCuaTran('DT-F'), ['9-1', '7-2']);
+  assert.deepEqual(view.podium.DT, { champion: '9-1', runnerUp: '7-2', thirds: ['7-1', '10-1'] });
 });

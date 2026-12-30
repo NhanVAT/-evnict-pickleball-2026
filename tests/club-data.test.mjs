@@ -75,7 +75,7 @@ test('danh sách giải công khai: ẩn bản nháp, sắp theo order rồi ng�
   assert.deepEqual(dsGiai.map(giai => giai.id), ['giai-2', 'giai-1', 'evnict-2026']);
   assert.equal(dsGiai[2].isLegacy, true);
   assert.equal(dsGiai[1].registrationCount, 1);
-  assert.equal(dsGiai[0].t.matches.length, 27);
+  assert.equal(dsGiai[0].t.matches.length, 31);
 });
 
 test('giải có thể thức chưa hỗ trợ thì không dựng lịch', () => {
@@ -238,13 +238,13 @@ test('tìm trong bảng điểm theo tên hoặc phòng, không dấu', () => {
   assert.deepEqual(filterLeaderboard(dsDong, 'xyz'), []);
 });
 
-test('mô tả thể thức: giải cũ giữ nguyên câu cũ, ttpm16 nói rõ không cần cách 2 và chỉ nhất bảng đi tiếp', () => {
+test('mô tả thể thức: giải cũ giữ nguyên câu cũ, ttpm16 nói rõ không cần cách 2 và nhất, nhì bảng đi tiếp', () => {
   assert.equal(describeMatchFormat(fakeLegacy.t), 'Vòng bảng chạm 11, loại trực tiếp chạm 15');
   assert.equal(describeGroupRule(fakeLegacy.t),
     'Thắng được 3 điểm. Bằng điểm thì xét hiệu số, rồi tổng điểm ghi được. Nhất và nhì mỗi bảng (dòng tô màu) vào vòng loại trực tiếp.');
   const ttpm = buildClubTournamentT(FAKE_META, {}, {});
   assert.equal(describeMatchFormat(ttpm), 'Vòng bảng chạm 11 (không cần cách 2), loại trực tiếp chạm 11');
-  assert.match(describeGroupRule(ttpm), /đối đầu.*Nhất mỗi bảng/);
+  assert.match(describeGroupRule(ttpm), /đối đầu.*Nhất và nhì mỗi bảng/);
 });
 
 test('link giữa các trang giữ ?demo, mã hoá tham số, bỏ tham số rỗng', () => {

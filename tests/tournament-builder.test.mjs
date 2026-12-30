@@ -20,16 +20,16 @@ const SPEC_TABLE = {
 const labelToId = label => `vdv-${label[0].toLowerCase()}${label.slice(1).padStart(2, '0')}`;
 const labelToName = label => `VĐV ${label[0]}${label.slice(1).padStart(2, '0')}`;
 
-test('16 cặp, 4 bảng 7/8/9/10, 27 trận không trùng mã', () => {
+test('16 cặp, 4 bảng 7/8/9/10, 31 trận không trùng mã', () => {
   const [ev] = t.events;
   assert.equal(t.events.length, 1);
   assert.equal(ev.id, 'DT');
   assert.equal(Object.keys(ev.teams).length, 16);
   assert.deepEqual(Object.keys(ev.groups), ['7', '8', '9', '10']);
   assert.deepEqual(ev.groups['10'], ['10-1', '10-2', '10-3', '10-4']);
-  assert.equal(t.matches.length, 27);
-  assert.equal(new Set(t.matches.map(match => match.id)).size, 27);
-  const expectedIds = ['7', '8', '9', '10'].flatMap(group => [1, 2, 3, 4, 5, 6].map(round => `DT-G${group}-${round}`)).concat(['DT-SF1', 'DT-SF2', 'DT-F']);
+  assert.equal(t.matches.length, 31);
+  assert.equal(new Set(t.matches.map(match => match.id)).size, 31);
+  const expectedIds = ['7', '8', '9', '10'].flatMap(group => [1, 2, 3, 4, 5, 6].map(round => `DT-G${group}-${round}`)).concat(['DT-QF1', 'DT-QF2', 'DT-QF3', 'DT-QF4', 'DT-SF1', 'DT-SF2', 'DT-F']);
   assert.deepEqual([...t.matches.map(match => match.id)].sort(), expectedIds.sort());
 });
 
@@ -51,14 +51,14 @@ test('lịch vòng bảng: 6 lượt, giờ và sân trùng số bảng', () => 
         ['G', group, index + 1, Number(group), `${group}-${first}`, `${group}-${second}`, `Bảng ${group}`]);
     });
   }
-  assert.deepEqual(t.rounds, { 1: '16:05', 2: '16:20', 3: '16:35', 4: '16:50', 5: '17:05', 6: '17:20', 7: '17:40', 8: '18:05' });
+  assert.deepEqual(t.rounds, { 1: '16:05', 2: '16:20', 3: '16:35', 4: '16:50', 5: '17:05', 6: '17:20', 7: '17:40', 8: '18:05', 9: '18:30' });
   assert.deepEqual(t.courtNames, { 7: 'Sân 7', 8: 'Sân 8', 9: 'Sân 9', 10: 'Sân 10' });
   for (const match of t.matches) assert.ok(t.rounds[match.round] && t.courtNames[match.court], match.id);
 });
 
 test('không trùng sân trong lượt; mỗi đội đánh 3 trận bảng, không 2 trận cùng lượt', () => {
   const dsLuotSan = new Set(t.matches.map(match => `${match.round}-${match.court}`));
-  assert.equal(dsLuotSan.size, 27);
+  assert.equal(dsLuotSan.size, 31);
   const soTranTheoDoi = {};
   const doiTheoLuot = new Map();
   for (const match of t.matches.filter(item => item.stage === 'G')) {
@@ -74,13 +74,19 @@ test('không trùng sân trong lượt; mỗi đội đánh 3 trận bảng, kh�
   assert.equal(Object.keys(soTranTheoDoi).length, 16);
 });
 
-test('bán kết, chung kết: nguồn, lượt, sân, nhãn', () => {
-  assert.deepEqual([byId['DT-SF1'].round, byId['DT-SF1'].court, byId['DT-SF1'].src1, byId['DT-SF1'].src2, byId['DT-SF1'].label],
-    [7, 7, { group: '7', rank: 1 }, { group: '10', rank: 1 }, 'Bán kết 1']);
-  assert.deepEqual([byId['DT-SF2'].round, byId['DT-SF2'].court, byId['DT-SF2'].src1, byId['DT-SF2'].src2],
-    [7, 8, { group: '8', rank: 1 }, { group: '9', rank: 1 }]);
-  assert.deepEqual([byId['DT-F'].stage, byId['DT-F'].round, byId['DT-F'].court, byId['DT-F'].src1, byId['DT-F'].src2],
-    ['F', 8, 7, { winner: 'DT-SF1' }, { winner: 'DT-SF2' }]);
+test('tứ kết chéo nhất – nhì 7↔8, 9↔10 trên 4 sân; bán kết TK1–TK3, TK2–TK4; chung kết', () => {
+  const nguonTran = id => [byId[id].stage, byId[id].round, byId[id].court, byId[id].src1, byId[id].src2];
+  assert.deepEqual(nguonTran('DT-QF1'), ['QF', 7, 7, { group: '7', rank: 1 }, { group: '8', rank: 2 }]);
+  assert.deepEqual(nguonTran('DT-QF2'), ['QF', 7, 8, { group: '8', rank: 1 }, { group: '7', rank: 2 }]);
+  assert.deepEqual(nguonTran('DT-QF3'), ['QF', 7, 9, { group: '9', rank: 1 }, { group: '10', rank: 2 }]);
+  assert.deepEqual(nguonTran('DT-QF4'), ['QF', 7, 10, { group: '10', rank: 1 }, { group: '9', rank: 2 }]);
+  assert.equal(byId['DT-QF1'].label, 'Tứ kết 1');
+  assert.deepEqual(nguonTran('DT-SF1'), ['SF', 8, 7, { winner: 'DT-QF1' }, { winner: 'DT-QF3' }]);
+  assert.deepEqual(nguonTran('DT-SF2'), ['SF', 8, 8, { winner: 'DT-QF2' }, { winner: 'DT-QF4' }]);
+  assert.deepEqual(nguonTran('DT-F'), ['F', 9, 7, { winner: 'DT-SF1' }, { winner: 'DT-SF2' }]);
+  // Hai cặp cùng bảng vào tứ kết không thể gặp nhau trước chung kết
+  const bangTheoNhanh = ['DT-QF1', 'DT-QF3'].flatMap(id => [byId[id].src1.group, byId[id].src2.group]);
+  assert.deepEqual(new Set(bangTheoNhanh), new Set(['7', '8', '9', '10']));
 });
 
 test('meta và thể thức được chép vào t', () => {
@@ -88,12 +94,12 @@ test('meta và thể thức được chép vào t', () => {
     [FAKE_META.name, FAKE_META.date, FAKE_META.dateText, FAKE_META.venue, FAKE_META.hours, 4]);
   assert.deepEqual(t.format, { ...TTPM16_FORMAT });
   assert.deepEqual([t.format.groupWinMargin, t.format.knockoutWinMargin, t.format.forfeitTargetKnockout, t.format.advancePerGroup, t.format.headToHead],
-    [1, 2, 11, 1, true]);
+    [1, 2, 11, 2, true]);
 });
 
-test('chưa bốc thăm: vẫn đủ 27 trận, tên đội là nhãn ô', () => {
+test('chưa bốc thăm: vẫn đủ 31 trận, tên đội là nhãn ô', () => {
   const empty = buildTtpm16(FAKE_META, {}, {});
-  assert.equal(empty.matches.length, 27);
+  assert.equal(empty.matches.length, 31);
   assert.equal(nameOf(empty, 'DT', '7-1'), 'A1 – D1');
   assert.equal(nameOf(empty, 'DT', '10-4'), 'B13 – C13');
   assert.deepEqual(empty.teamPlayers.DT['7-1'], [null, null]);
@@ -211,7 +217,7 @@ test('17 cặp: Bảng 10 có 5 cặp đánh 10 trận trong 7 lượt, bảng k
   assert.equal(new Set(dsCapGap).size, 10);
 
   const byIdGiai17 = Object.fromEntries(giai17.matches.map(match => [match.id, match]));
-  assert.deepEqual([byIdGiai17['DT-SF1'].round, byIdGiai17['DT-SF2'].round, byIdGiai17['DT-F'].round], [8, 8, 9]);
-  assert.deepEqual([giai17.rounds[7], giai17.rounds[8], giai17.rounds[9]], ['17:35', '17:55', '18:20']);
+  assert.deepEqual([byIdGiai17['DT-QF1'].round, byIdGiai17['DT-SF1'].round, byIdGiai17['DT-SF2'].round, byIdGiai17['DT-F'].round], [8, 9, 9, 10]);
+  assert.deepEqual([giai17.rounds[7], giai17.rounds[8], giai17.rounds[9], giai17.rounds[10]], ['17:35', '17:55', '18:20', '18:45']);
   assert.deepEqual(giai17.drawLayout.levelQuota, { A: 3, B: 12, C: 16, D: 3 });
 });

@@ -83,7 +83,9 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 8px 
 .ev { font-weight: 600; color: var(--ink); }
 .court-no { font-weight: 700; color: #fff; background: var(--court); border-radius: 4px; padding: 0 7px; }
 .side { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 8px; }
-.side .name { padding: 5px 0; }
+.side .name { grid-column: 2; padding: 5px 0; }
+/* Ô điểm luôn ở cột cuối: trận loại trực tiếp chưa có đội thì .code rỗng bị ẩn, không đặt cột thì ô điểm tràn sang cột 1fr */
+.side .pts { grid-column: 3; }
 .code { display: inline-block; min-width: 26px; text-align: center; font-size: 12px; font-weight: 700; background: var(--chip); border-radius: 4px; padding: 0 5px; color: var(--muted); }
 .code:empty { display: none; }
 .name { font-weight: 500; line-height: 1.3; }

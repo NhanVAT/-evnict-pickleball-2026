@@ -80,17 +80,20 @@ const FOUR_TEAM_GROUP_ROUNDS = GROUP_ROUND_PAIRS.length;
 
 const FIRST_ROUND_MINUTES = 16 * 60 + 5;
 const GROUP_ROUND_GAP_MINUTES = 15;
-const SEMIFINAL_GAP_MINUTES = 20;
+// Loại trực tiếp không giới hạn giờ (người dùng chốt 30/12/2026), nên mỗi vòng để 25' kể cả lúc chuyển sân
+const QUARTERFINAL_GAP_MINUTES = 20;
+const SEMIFINAL_GAP_MINUTES = 25;
 const FINAL_GAP_MINUTES = 25;
 
 const clockText = phutTrongNgay => `${String(Math.floor(phutTrongNgay / 60)).padStart(2, '0')}:${String(phutTrongNgay % 60).padStart(2, '0')}`;
 
-// Giờ từng lượt: vòng bảng cách 15', bán kết sau lượt bảng cuối 20', chung kết sau bán kết 25'
+// Giờ từng lượt: vòng bảng cách 15', tứ kết sau lượt bảng cuối 20', bán kết sau tứ kết 25', chung kết sau bán kết 25'
 export function roundTimesOf(soLuotVongBang) {
   const phutTheoLuot = {};
   for (let round = 1; round <= soLuotVongBang; round++) phutTheoLuot[round] = FIRST_ROUND_MINUTES + (round - 1) * GROUP_ROUND_GAP_MINUTES;
-  phutTheoLuot[soLuotVongBang + 1] = phutTheoLuot[soLuotVongBang] + SEMIFINAL_GAP_MINUTES;
-  phutTheoLuot[soLuotVongBang + 2] = phutTheoLuot[soLuotVongBang + 1] + FINAL_GAP_MINUTES;
+  phutTheoLuot[soLuotVongBang + 1] = phutTheoLuot[soLuotVongBang] + QUARTERFINAL_GAP_MINUTES;
+  phutTheoLuot[soLuotVongBang + 2] = phutTheoLuot[soLuotVongBang + 1] + SEMIFINAL_GAP_MINUTES;
+  phutTheoLuot[soLuotVongBang + 3] = phutTheoLuot[soLuotVongBang + 2] + FINAL_GAP_MINUTES;
   return Object.fromEntries(Object.entries(phutTheoLuot).map(([round, phut]) => [round, clockText(phut)]));
 }
 
@@ -98,14 +101,14 @@ export const TTPM16_ROUND_TIMES = Object.freeze(roundTimesOf(FOUR_TEAM_GROUP_ROU
 
 export const TTPM16_COURT_NAMES = Object.freeze({ 7: 'Sân 7', 8: 'Sân 8', 9: 'Sân 9', 10: 'Sân 10' });
 
-// Vòng bảng chạm 11 không cần cách 2 (11–10 hợp lệ); BK, CK chạm 11 cách 2; xử thua 0–11 mọi vòng;
-// chỉ nhất bảng đi tiếp; bằng số trận thắng giữa đúng 2 đội thì xét đối đầu.
+// Vòng bảng chạm 11 không cần cách 2 (11–10 hợp lệ); TK, BK, CK chạm 11 cách 2; xử thua 0–11 mọi vòng;
+// nhất, nhì mỗi bảng vào tứ kết (người dùng chốt 30/12/2026); bằng số trận thắng giữa đúng 2 đội thì xét đối đầu.
 export const TTPM16_FORMAT = Object.freeze({
   id: TTPM16_FORMAT_ID,
   groupTarget: 11, groupWinMargin: 1,
   knockoutTarget: 11, knockoutWinMargin: 2,
   forfeitTargetGroup: 11, forfeitTargetKnockout: 11,
-  advancePerGroup: 1, headToHead: true,
+  advancePerGroup: 2, headToHead: true,
 });
 
 export const slotLabel = (level, slot) => `${level}${slot}`;
@@ -145,12 +148,20 @@ function buildFiveTeamGroupMatches(group) {
     groupMatch({ group, matchNumber: index + 1, round, court: Number(borrowedGroup ?? group), pair }));
 }
 
-function buildKnockoutMatches(semifinalRound) {
+// Tứ kết ghép chéo nhất bảng này với nhì bảng kia (7↔8, 9↔10), 4 trận cùng lúc trên 4 sân.
+// Bán kết: thắng TK1 – thắng TK3, thắng TK2 – thắng TK4, nên hai cặp cùng bảng chỉ có thể gặp lại ở chung kết.
+function buildKnockoutMatches(quarterfinalRound) {
   const knockoutMatch = ({ code, stage, label, round, court, src1, src2 }) => ({ id: `${TTPM16_EVENT_ID}-${code}`, event: TTPM16_EVENT_ID, stage, label, round, court, src1, src2 });
+  const winnerOf = code => ({ winner: `${TTPM16_EVENT_ID}-${code}` });
+  const semifinalRound = quarterfinalRound + 1;
   return [
-    knockoutMatch({ code: 'SF1', stage: 'SF', label: 'Bán kết 1', round: semifinalRound, court: 7, src1: { group: '7', rank: 1 }, src2: { group: '10', rank: 1 } }),
-    knockoutMatch({ code: 'SF2', stage: 'SF', label: 'Bán kết 2', round: semifinalRound, court: 8, src1: { group: '8', rank: 1 }, src2: { group: '9', rank: 1 } }),
-    knockoutMatch({ code: 'F', stage: 'F', label: 'Chung kết', round: semifinalRound + 1, court: 7, src1: { winner: `${TTPM16_EVENT_ID}-SF1` }, src2: { winner: `${TTPM16_EVENT_ID}-SF2` } }),
+    knockoutMatch({ code: 'QF1', stage: 'QF', label: 'Tứ kết 1', round: quarterfinalRound, court: 7, src1: { group: '7', rank: 1 }, src2: { group: '8', rank: 2 } }),
+    knockoutMatch({ code: 'QF2', stage: 'QF', label: 'Tứ kết 2', round: quarterfinalRound, court: 8, src1: { group: '8', rank: 1 }, src2: { group: '7', rank: 2 } }),
+    knockoutMatch({ code: 'QF3', stage: 'QF', label: 'Tứ kết 3', round: quarterfinalRound, court: 9, src1: { group: '9', rank: 1 }, src2: { group: '10', rank: 2 } }),
+    knockoutMatch({ code: 'QF4', stage: 'QF', label: 'Tứ kết 4', round: quarterfinalRound, court: 10, src1: { group: '10', rank: 1 }, src2: { group: '9', rank: 2 } }),
+    knockoutMatch({ code: 'SF1', stage: 'SF', label: 'Bán kết 1', round: semifinalRound, court: 7, src1: winnerOf('QF1'), src2: winnerOf('QF3') }),
+    knockoutMatch({ code: 'SF2', stage: 'SF', label: 'Bán kết 2', round: semifinalRound, court: 8, src1: winnerOf('QF2'), src2: winnerOf('QF4') }),
+    knockoutMatch({ code: 'F', stage: 'F', label: 'Chung kết', round: semifinalRound + 1, court: 7, src1: winnerOf('SF1'), src2: winnerOf('SF2') }),
   ];
 }
 
