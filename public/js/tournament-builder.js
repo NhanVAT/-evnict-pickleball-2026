@@ -149,18 +149,19 @@ function buildFiveTeamGroupMatches(group) {
 }
 
 // Tứ kết ghép chéo nhất bảng này với nhì bảng kia (7↔8, 9↔10), 4 trận cùng lúc trên 4 sân.
-// Bán kết: thắng TK1 – thắng TK3, thắng TK2 – thắng TK4, nên hai cặp cùng bảng chỉ có thể gặp lại ở chung kết.
+// Bán kết: thắng TK1 – thắng TK2, thắng TK3 – thắng TK4 (hai trận liền nhau trên nhánh đấu). Mỗi nhánh bán kết
+// trộn đủ 4 bảng, nên hai cặp cùng bảng chỉ có thể gặp lại ở chung kết.
 function buildKnockoutMatches(quarterfinalRound) {
   const knockoutMatch = ({ code, stage, label, round, court, src1, src2 }) => ({ id: `${TTPM16_EVENT_ID}-${code}`, event: TTPM16_EVENT_ID, stage, label, round, court, src1, src2 });
   const winnerOf = code => ({ winner: `${TTPM16_EVENT_ID}-${code}` });
   const semifinalRound = quarterfinalRound + 1;
   return [
     knockoutMatch({ code: 'QF1', stage: 'QF', label: 'Tứ kết 1', round: quarterfinalRound, court: 7, src1: { group: '7', rank: 1 }, src2: { group: '8', rank: 2 } }),
-    knockoutMatch({ code: 'QF2', stage: 'QF', label: 'Tứ kết 2', round: quarterfinalRound, court: 8, src1: { group: '8', rank: 1 }, src2: { group: '7', rank: 2 } }),
+    knockoutMatch({ code: 'QF2', stage: 'QF', label: 'Tứ kết 2', round: quarterfinalRound, court: 8, src1: { group: '10', rank: 1 }, src2: { group: '9', rank: 2 } }),
     knockoutMatch({ code: 'QF3', stage: 'QF', label: 'Tứ kết 3', round: quarterfinalRound, court: 9, src1: { group: '9', rank: 1 }, src2: { group: '10', rank: 2 } }),
-    knockoutMatch({ code: 'QF4', stage: 'QF', label: 'Tứ kết 4', round: quarterfinalRound, court: 10, src1: { group: '10', rank: 1 }, src2: { group: '9', rank: 2 } }),
-    knockoutMatch({ code: 'SF1', stage: 'SF', label: 'Bán kết 1', round: semifinalRound, court: 7, src1: winnerOf('QF1'), src2: winnerOf('QF3') }),
-    knockoutMatch({ code: 'SF2', stage: 'SF', label: 'Bán kết 2', round: semifinalRound, court: 8, src1: winnerOf('QF2'), src2: winnerOf('QF4') }),
+    knockoutMatch({ code: 'QF4', stage: 'QF', label: 'Tứ kết 4', round: quarterfinalRound, court: 10, src1: { group: '8', rank: 1 }, src2: { group: '7', rank: 2 } }),
+    knockoutMatch({ code: 'SF1', stage: 'SF', label: 'Bán kết 1', round: semifinalRound, court: 7, src1: winnerOf('QF1'), src2: winnerOf('QF2') }),
+    knockoutMatch({ code: 'SF2', stage: 'SF', label: 'Bán kết 2', round: semifinalRound, court: 8, src1: winnerOf('QF3'), src2: winnerOf('QF4') }),
     knockoutMatch({ code: 'F', stage: 'F', label: 'Chung kết', round: semifinalRound + 1, court: 7, src1: winnerOf('SF1'), src2: winnerOf('SF2') }),
   ];
 }

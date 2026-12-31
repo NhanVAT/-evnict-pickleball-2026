@@ -74,19 +74,21 @@ test('không trùng sân trong lượt; mỗi đội đánh 3 trận bảng, kh�
   assert.equal(Object.keys(soTranTheoDoi).length, 16);
 });
 
-test('tứ kết chéo nhất – nhì 7↔8, 9↔10 trên 4 sân; bán kết TK1–TK3, TK2–TK4; chung kết', () => {
+test('tứ kết chéo nhất – nhì 7↔8, 9↔10 trên 4 sân; bán kết TK1–TK2, TK3–TK4 trộn bảng 7, 8 với 9, 10; chung kết', () => {
   const nguonTran = id => [byId[id].stage, byId[id].round, byId[id].court, byId[id].src1, byId[id].src2];
   assert.deepEqual(nguonTran('DT-QF1'), ['QF', 7, 7, { group: '7', rank: 1 }, { group: '8', rank: 2 }]);
-  assert.deepEqual(nguonTran('DT-QF2'), ['QF', 7, 8, { group: '8', rank: 1 }, { group: '7', rank: 2 }]);
+  assert.deepEqual(nguonTran('DT-QF2'), ['QF', 7, 8, { group: '10', rank: 1 }, { group: '9', rank: 2 }]);
   assert.deepEqual(nguonTran('DT-QF3'), ['QF', 7, 9, { group: '9', rank: 1 }, { group: '10', rank: 2 }]);
-  assert.deepEqual(nguonTran('DT-QF4'), ['QF', 7, 10, { group: '10', rank: 1 }, { group: '9', rank: 2 }]);
+  assert.deepEqual(nguonTran('DT-QF4'), ['QF', 7, 10, { group: '8', rank: 1 }, { group: '7', rank: 2 }]);
   assert.equal(byId['DT-QF1'].label, 'Tứ kết 1');
-  assert.deepEqual(nguonTran('DT-SF1'), ['SF', 8, 7, { winner: 'DT-QF1' }, { winner: 'DT-QF3' }]);
-  assert.deepEqual(nguonTran('DT-SF2'), ['SF', 8, 8, { winner: 'DT-QF2' }, { winner: 'DT-QF4' }]);
+  assert.deepEqual(nguonTran('DT-SF1'), ['SF', 8, 7, { winner: 'DT-QF1' }, { winner: 'DT-QF2' }]);
+  assert.deepEqual(nguonTran('DT-SF2'), ['SF', 8, 8, { winner: 'DT-QF3' }, { winner: 'DT-QF4' }]);
   assert.deepEqual(nguonTran('DT-F'), ['F', 9, 7, { winner: 'DT-SF1' }, { winner: 'DT-SF2' }]);
-  // Hai cặp cùng bảng vào tứ kết không thể gặp nhau trước chung kết
-  const bangTheoNhanh = ['DT-QF1', 'DT-QF3'].flatMap(id => [byId[id].src1.group, byId[id].src2.group]);
-  assert.deepEqual(new Set(bangTheoNhanh), new Set(['7', '8', '9', '10']));
+  // Mỗi bán kết gồm đủ 4 bảng, nên hai cặp cùng bảng chỉ có thể gặp lại ở chung kết
+  for (const [tranTren, tranDuoi] of [['DT-QF1', 'DT-QF2'], ['DT-QF3', 'DT-QF4']]) {
+    const bangTheoNhanh = [tranTren, tranDuoi].flatMap(id => [byId[id].src1.group, byId[id].src2.group]);
+    assert.deepEqual(new Set(bangTheoNhanh), new Set(['7', '8', '9', '10']), `${tranTren} + ${tranDuoi}`);
+  }
 });
 
 test('meta và thể thức được chép vào t', () => {

@@ -78,7 +78,7 @@ test('hòa hoàn toàn ở ngôi nhất: chờ BTC; thứ tự BTC chốt vẫn 
   const view = buildView(t, scores);
   assert.equal(view.byId['DT-QF1'].team1, null);
   assert.equal(view.byId['DT-QF1'].hint1, 'Nhất bảng 7');
-  assert.equal(view.byId['DT-QF2'].hint2, 'Nhì bảng 7');
+  assert.equal(view.byId['DT-QF4'].hint2, 'Nhì bảng 7');
   const overridden = computeGroup(t, 'DT', '7', scores, ['7-3', '7-2', '7-1', '7-4']);
   assert.deepEqual([overridden.overridden, overridden.needsTiebreak, overridden.rows[0].code], [true, false, '7-3']);
 });
@@ -89,13 +89,13 @@ test('nhất, nhì bảng điền vào tứ kết chéo, thắng tứ kết vào
   let view = buildView(t, scores);
   const doiCuaTran = id => [view.byId[id].team1, view.byId[id].team2];
   assert.deepEqual(['DT-QF1', 'DT-QF2', 'DT-QF3', 'DT-QF4'].map(doiCuaTran),
-    [['7-1', '8-2'], ['8-1', '7-2'], ['9-1', '10-2'], ['10-1', '9-2']]);
+    [['7-1', '8-2'], ['10-1', '9-2'], ['9-1', '10-2'], ['8-1', '7-2']]);
   assert.deepEqual(doiCuaTran('DT-SF1'), [null, null]);
-  Object.assign(scores, { 'DT-QF1': done(11, 9), 'DT-QF2': done(8, 11), 'DT-QF3': done(11, 5), 'DT-QF4': done(13, 11) });
+  Object.assign(scores, { 'DT-QF1': done(11, 9), 'DT-QF2': done(8, 11), 'DT-QF3': done(11, 5), 'DT-QF4': done(11, 13) });
   view = buildView(t, scores);
-  assert.deepEqual([doiCuaTran('DT-SF1'), doiCuaTran('DT-SF2')], [['7-1', '9-1'], ['7-2', '10-1']]);
-  Object.assign(scores, { 'DT-SF1': done(9, 11), 'DT-SF2': done(13, 11), 'DT-F': done(11, 7) });
+  assert.deepEqual([doiCuaTran('DT-SF1'), doiCuaTran('DT-SF2')], [['7-1', '9-2'], ['9-1', '7-2']]);
+  Object.assign(scores, { 'DT-SF1': done(9, 11), 'DT-SF2': done(11, 13), 'DT-F': done(11, 7) });
   view = buildView(t, scores);
-  assert.deepEqual(doiCuaTran('DT-F'), ['9-1', '7-2']);
-  assert.deepEqual(view.podium.DT, { champion: '9-1', runnerUp: '7-2', thirds: ['7-1', '10-1'] });
+  assert.deepEqual(doiCuaTran('DT-F'), ['9-2', '7-2']);
+  assert.deepEqual(view.podium.DT, { champion: '9-2', runnerUp: '7-2', thirds: ['7-1', '9-1'] });
 });
